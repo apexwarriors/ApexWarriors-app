@@ -56,7 +56,16 @@ export default function LiveSchedule({ ui, onPlanAuton, compact = false }) {
     if (!navigator.onLine) { setStatus('No signal — showing the last saved schedule'); return; }
     setBusy(true);
     try {
-      const res = await fetch(`https://api.ftcscout.org/rest/v1/events/${SEASON}/${eventCode}/matches`, { cache: 'no-store' });
+      const ctl = new AbortController();
+      const timer = setTimeout(() => ctl.abort(), 10000);   // don't hang on slow event Wi-Fi / cell
+      let res;
+      try {
+        res = await fetch(`https://api.ftcscout.org/rest/v1/events/${SEASON}/${eventCode}/matches`, { cache: 'no-store', signal: ctl.signal });
+      } catch (err) {
+        throw new Error(err.name === 'AbortError' ? 'FTCScout is slow right now (10 s timeout)' : 'Could not reach FTCScout');
+      } finally {
+        clearTimeout(timer);
+      }
       if (res.status === 404) throw new Error('Event not found on FTCScout yet');
       if (!res.ok) throw new Error(`FTCScout error ${res.status}`);
       const list = normalize(await res.json());
@@ -66,7 +75,7 @@ export default function LiveSchedule({ ui, onPlanAuton, compact = false }) {
       setMatches(list); save('matches', list);
       const now = new Date().toISOString();
       setUpdated(now); save('updated', now);
-      setStatus(list.length ? '' : 'No matches posted yet — the schedule appears once the event publishes it');
+      setStatus(list.length ? '' : 'FTCScout has no matches for this event yet (it can lag FIRST by a while). Use the FIRST official page link meanwhile.');
     } catch (e) {
       setStatus(`${e.message || 'Could not reach FTCScout'} — showing the last saved schedule`);
     } finally {
