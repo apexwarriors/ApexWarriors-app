@@ -1,4 +1,4 @@
-// Autonomous routines from FTC_2026/.../apex_pedro_pending (code as of 2026-12-04).
+// Autonomous routines from FTC_2026/.../apex_pedro_pending (Close + Away: Dec 5 8:39 AM; Simple: Dec 4).
 // Poses are in the robot's own start frame, exactly as written in the Java files:
 //   x = inches forward from the start, y = inches to the robot's left, heading in degrees (CCW +).
 // Red and Blue files use identical numbers, so Blue is drawn as the Red path rotated 180 deg
@@ -24,7 +24,7 @@ export const P = {
   farWP2: { x: 82.95, y: -3.5, h: deg(-180) },
   farShoot: { x: 128.0, y: -1.0, h: deg(-180) },
   farPark: { x: 94.54, y: 44.91, h: deg(-180) },
-  farAltShoot: { x: 127.7, y: 31.65, h: deg(-148) },
+  farAltShoot: { x: 126.5, y: 31.65, h: deg(-148) },   // 2026-12-05 (was 127.7)
   farAltParkMid: { x: 93.02, y: 31.96, h: deg(-180) }
 };
 
@@ -71,9 +71,12 @@ export const ROUTINES = [
       ...returnShoot,
       ...(sc === 'up'
         ? [act('Hive UP: shoot the collected pollen', 2.0, 'shoot')]
-        : [act('Hive DOWN: do not shoot (shooting a down cell is a foul)', 0.8, 'stop')]),
+        : [
+            act('Hive DOWN: wait at SP1 and keep scanning (no shooting at a down cell)', 2.0, 'stop'),
+            act('If it tips UP: wait 2 s to settle, then shoot. If not by 26 s: go park', 1.5, 'scan')
+          ]),
       move('cPark', 'Drive to the parking spot', { label: 'Park' }),
-      act('Parked. Pose saved for TeleOp', 0.8, 'park')
+      act('Parked. Gate closed, shooter off, pose saved for TeleOp', 0.8, 'park')
     ]
   },
   {
@@ -84,8 +87,7 @@ export const ROUTINES = [
     defaultStart: { x: 9, y: 84, h: 0 },
     scenarios: [
       { id: 'up', label: 'Hive UP on return' },
-      { id: 'down-clear', label: 'Hive DOWN, far lane clear' },
-      { id: 'down-blocked', label: 'Hive DOWN, far lane blocked' }
+      { id: 'down', label: 'Hive DOWN: far-side shot' }
     ],
     steps: (sc) => [
       ...firstShot,
@@ -102,21 +104,12 @@ export const ROUTINES = [
             move('turnSpot', 'Back up to the turn spot'),
             turn(180, 'Turn around 180°'),
             move('farWP2', 'Drive down the lane to the far waypoint'),
-            act('Stop and look ahead: is the lane clear?', 0.8, 'scan'),
-            ...(sc === 'down-clear'
-              ? [
-                  move('farShoot', 'Lane clear: drive to the far shooting spot', { label: 'Far shot' }),
-                  act('Settle, then shoot', 2.0, 'shoot'),
-                  move('farPark', 'Drive to the far parking spot', { label: 'Park' })
-                ]
-              : [
-                  move('farAltShoot', 'Lane blocked: go to the other shooting spot', { label: 'Alt shot' }),
-                  act('Shoot at 2470 RPM', 2.0, 'shoot'),
-                  move('farAltParkMid', 'Drive to the mid point'),
-                  move('farPark', 'Drive to the far parking spot', { label: 'Park' })
-                ])
+            move('farAltShoot', 'Drive to the far shooting spot', { label: 'Far shot' }),
+            act('Settle, then shoot at 2470 RPM', 2.0, 'shoot'),
+            move('farAltParkMid', 'Drive to the mid point'),
+            move('farPark', 'Drive to the far parking spot', { label: 'Park' })
           ]),
-      act('Parked. Pose saved for TeleOp', 0.8, 'park')
+      act('Parked. Gate closed, shooter off, pose saved for TeleOp', 0.8, 'park')
     ]
   },
   {

@@ -40,6 +40,20 @@ function normalize(raw) {
   }).sort((a, b) => a.order - b.order);
 }
 
+// Backup: our matches as posted on FIRST's official page this morning (Dec 5).
+// Used only while FTCScout has nothing for this event. Times can slip during the day.
+const POSTED = {
+  USMIOCLT: [
+    ['Q4', '2026-12-05T11:21:00-05:00', [15471, 30451], [23590, 11717]],
+    ['Q9', '2026-12-05T11:56:00-05:00', [8531, 7693], [18954, 30451]],
+    ['Q15', '2026-12-05T13:14:00-05:00', [30451, 23479], [23833, 23596]],
+    ['Q27', '2026-12-05T14:38:00-05:00', [14066, 23439], [30451, 14757]],
+    ['Q33', '2026-12-05T15:20:00-05:00', [10016, 22918], [30612, 30451]]
+  ].map(([label, time, red, blue], i) => ({
+    key: label, label, order: i, time, played: false, red, blue, redScore: null, blueScore: null
+  }))
+};
+
 const fmtTime = (iso) => (iso ? new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) : 'TBD');
 
 export default function LiveSchedule({ ui, onPlanAuton, compact = false }) {
@@ -94,9 +108,13 @@ export default function LiveSchedule({ ui, onPlanAuton, compact = false }) {
 
   useEffect(() => { if (changed) { const id = setTimeout(() => setChanged(''), 10000); return () => clearTimeout(id); } }, [changed]);
 
-  const ours = useMemo(() => matches.filter((m) => m.red.includes(OUR_TEAM) || m.blue.includes(OUR_TEAM)), [matches]);
-  const nextOurs = ours.find((m) => !m.played);
-  const shown = compact ? (nextOurs ? [nextOurs] : []) : onlyOurs ? ours : matches;
+  const usingPosted = !matches.length && !!POSTED[eventCode];
+  const base = usingPosted ? POSTED[eventCode] : matches;
+  const ours = useMemo(() => base.filter((m) => m.red.includes(OUR_TEAM) || m.blue.includes(OUR_TEAM)), [base]);
+  const nextOurs = usingPosted
+    ? ours.find((m) => new Date(m.time).getTime() > Date.now() - 8 * 60000) // posted backup: next by clock
+    : ours.find((m) => !m.played);
+  const shown = compact ? (nextOurs ? [nextOurs] : []) : onlyOurs || usingPosted ? ours : matches;
 
   const team = (n) => (
     <span key={n} className={n === OUR_TEAM ? 'font-black underline' : ''}>{n}</span>
@@ -148,7 +166,12 @@ export default function LiveSchedule({ ui, onPlanAuton, compact = false }) {
         </div>
       </div>
       {changed && <div className="p-2 rounded-lg bg-amber-500/15 text-amber-600 text-xs font-bold">{changed}</div>}
-      {status && <div className={`text-xs ${ui.muted}`}>{status}</div>}
+      {usingPosted && (
+        <div className="p-2 rounded-lg bg-blue-500/10 text-blue-600 text-xs font-bold">
+          Showing our 5 matches from FIRST's posted schedule (backup). Times can slip — check the queue or the FIRST page for the latest.
+        </div>
+      )}
+      {status && !usingPosted && <div className={`text-xs ${ui.muted}`}>{status}</div>}
       {!compact && (
         <div className="flex flex-wrap items-center gap-3 text-xs">
           <label className="flex items-center gap-1.5 font-bold">

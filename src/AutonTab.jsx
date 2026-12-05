@@ -120,7 +120,7 @@ export default function AutonTab({ ui, isDark, initialAlliance }) {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="text-xl font-extrabold flex items-center gap-2"><Bot className="w-5 h-5 text-[#B92219]" /> Autonomous Plays</h2>
-            <p className={`text-xs ${ui.sec}`}>Paths and decisions taken from our Pedro Pathing code (FTC_2026, Dec 4 version).</p>
+            <p className={`text-xs ${ui.sec}`}>Paths and decisions from our Pedro Pathing code in FTC_2026 (Close + Away: Dec 5, 8:39 AM; Simple: Dec 4).</p>
           </div>
           <div className={`inline-flex rounded-xl border overflow-hidden ${ui.sub}`}>
             {['Red', 'Blue'].map((a) => (
@@ -189,7 +189,7 @@ export default function AutonTab({ ui, isDark, initialAlliance }) {
             </g>
             <text x={fp.x} y={Y(fp.y) + 1.6} textAnchor="middle" fontSize="4.2" fontWeight="800" fill="white" pointerEvents="none">30451</text>
           </svg>
-          <div className="flex items-center gap-2 mt-2">
+          <div className="flex flex-wrap items-center gap-2 mt-2">
             <button onClick={() => { if (done) setT(0); setPlaying(!playing); }}
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-white text-sm font-bold" style={{ background: color }}>
               {playing ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />} {playing ? 'Pause' : done ? 'Replay' : 'Play'}
@@ -203,7 +203,7 @@ export default function AutonTab({ ui, isDark, initialAlliance }) {
               {placing ? 'Tap field…' : 'Set start'}
             </button>
             <input type="range" min="0" max={timeline.total} step="0.05" value={t}
-              onChange={(e) => { setPlaying(false); setT(Number(e.target.value)); }} className="flex-1" aria-label="Scrub" />
+              onChange={(e) => { setPlaying(false); setT(Number(e.target.value)); }} className="flex-1 min-w-[140px]" aria-label="Scrub" />
             <select value={speed} onChange={(e) => setSpeed(Number(e.target.value))} className={`px-2 py-1.5 rounded-lg border text-xs ${ui.input}`}>
               <option value={0.5}>0.5×</option><option value={1}>1×</option><option value={2}>2×</option>
             </select>

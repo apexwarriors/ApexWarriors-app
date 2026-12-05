@@ -275,25 +275,27 @@ export default function ApexWarriors_App() {
   const [scoutView, setScoutView] = useState('wizard');
   const [scoutStep, setScoutStep] = useState(1);
   const [scoutSavedToast, setScoutSavedToast] = useState(false);
-  const [scoutInput, setScoutInput] = useState({
+  const BLANK_SCOUT = {
     teamNumber: '',
     teamName: '',
-    matchNum: 'Q-38',
-    autoHiveTip: 2,
-    autoLeave: true,
-    autoPark: true,
-    autoFlowers: 1,
+    matchNum: '',
+    autoHiveTip: 0,
+    autoLeave: false,
+    autoPark: false,
+    autoFlowers: 0,
     autoNectar: 0,
     autoGarden: 0,
-    teleopHiveTip: 3,
-    teleopFlowers: 6,
-    teleopNectar: 2,
-    teleopGarden: 3,
-    endgamePark: true,
-    swarmRP: true,
+    teleopHiveTip: 0,
+    teleopFlowers: 0,
+    teleopNectar: 0,
+    teleopGarden: 0,
+    endgamePark: false,
+    swarmRP: false,
     pollinatorRP: false,
     notes: ''
-  });
+  };
+  const [scoutInput, setScoutInput] = useState(BLANK_SCOUT);
+  const [scoutError, setScoutError] = useState('');
 
   const scoutTotalPoints = useMemo(() => {
     return (
@@ -730,6 +732,10 @@ export default function ApexWarriors_App() {
           </div>
         )}
 
+        {scoutError && (
+          <div className="mb-4 p-3 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-600 text-xs font-bold">{scoutError}</div>
+        )}
+
         {scoutView === 'wizard' ? (
           <div className="space-y-4">
             <div className="flex items-center justify-between">
@@ -761,7 +767,8 @@ export default function ApexWarriors_App() {
                   <label className={`block text-xs font-bold mb-1 ${ui.sec}`}>Team Number *</label>
                   <input
                     type="text"
-                    placeholder="e.g. 14284"
+                    inputMode="numeric"
+                    placeholder="e.g. 23590"
                     value={scoutInput.teamNumber}
                     onChange={(e) => setScoutInput({ ...scoutInput, teamNumber: e.target.value })}
                     className={`w-full px-3 py-2.5 rounded-xl border text-sm ${ui.input}`}
@@ -771,7 +778,7 @@ export default function ApexWarriors_App() {
                   <label className={`block text-xs font-bold mb-1 ${ui.sec}`}>Team Name</label>
                   <input
                     type="text"
-                    placeholder="e.g. RoboHawks"
+                    placeholder="e.g. Wildfire"
                     value={scoutInput.teamName}
                     onChange={(e) => setScoutInput({ ...scoutInput, teamName: e.target.value })}
                     className={`w-full px-3 py-2.5 rounded-xl border text-sm ${ui.input}`}
@@ -781,6 +788,7 @@ export default function ApexWarriors_App() {
                   <label className={`block text-xs font-bold mb-1 ${ui.sec}`}>Match #</label>
                   <input
                     type="text"
+                    placeholder="e.g. Q12"
                     value={scoutInput.matchNum}
                     onChange={(e) => setScoutInput({ ...scoutInput, matchNum: e.target.value })}
                     className={`w-full px-3 py-2.5 rounded-xl border text-sm ${ui.input}`}
@@ -923,16 +931,24 @@ export default function ApexWarriors_App() {
                 <button
                   type="button"
                   onClick={() => {
+                    const tn = String(scoutInput.teamNumber || '').replace(/[^0-9]/g, '');
+                    if (!tn) {
+                      setScoutError('Enter the team number in step 1 before submitting.');
+                      setScoutStep(1);
+                      return;
+                    }
+                    setScoutError('');
                     const entry = {
                       ...scoutInput,
-                      id: `sr-${Date.now()}`,
-                      teamNumber: scoutInput.teamNumber || '9999',
-                      teamName: scoutInput.teamName || 'Scouted Team',
+                      id: `sr-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+                      teamNumber: tn,
+                      teamName: scoutInput.teamName || '',
                       totalPoints: scoutTotalPoints,
-                      notes: scoutInput.notes || 'Logged via BIOBUZZ Wizard.'
+                      notes: scoutInput.notes || ''
                     };
                     const updated = [entry, ...scoutReports];
                     setScoutReports(updated);
+                    setScoutInput({ ...BLANK_SCOUT, matchNum: scoutInput.matchNum });   // fresh form for the next robot, same match
                     setScoutStep(1);
                     setScoutSavedToast(true);
                     saveAndSync({ scoutReports: updated });
