@@ -2,6 +2,8 @@ import React, { useState, useEffect, useMemo, useRef } from 'react';
 import logoUrl from '../public/apex-logo.png';
 import ProgressTab from './ProgressTab.jsx';
 import TeamShare from './TeamShare.jsx';
+import AutonTab from './AutonTab.jsx';
+import LiveSchedule from './LiveSchedule.jsx';
 import { loadTelemetry, saveTelemetry, mergeSessions } from './telemetry.js';
 import {
   Home,
@@ -39,7 +41,8 @@ import {
   FileSpreadsheet,
   Smartphone,
   Laptop,
-  Tablet
+  Tablet,
+  Bot
 } from 'lucide-react';
 
 // ============================================================================
@@ -132,6 +135,12 @@ export default function ApexWarriors_App() {
   }, [theme]);
 
   const [activeTab, setActiveTab] = useState('home');
+  const [autonAlliance, setAutonAlliance] = useState(null);
+  const planAuton = (alliance) => {
+    setAutonAlliance(alliance);
+    setActiveTab('auton');
+    window.scrollTo(0, 0);
+  };
   const [showShareModal, setShowShareModal] = useState(false);
 
   const [matches, setMatches] = useState(() => loadLocal('apex30451_v2_matches', INITIAL_MATCHES));
@@ -443,6 +452,8 @@ export default function ApexWarriors_App() {
         </div>
       </div>
 
+      <LiveSchedule ui={ui} onPlanAuton={planAuton} compact />
+
       {upcomingMatches.length === 0 ? (
         <div className={`border rounded-2xl p-5 shadow-sm ${isDark ? 'bg-slate-900 border-[#B92219]/40' : 'bg-red-50/60 border-red-200'}`}>
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -580,6 +591,7 @@ export default function ApexWarriors_App() {
   // ==========================================================================
   const renderMatches = () => (
     <div className="space-y-4">
+      <LiveSchedule ui={ui} onPlanAuton={planAuton} />
       <div className={`border rounded-2xl p-5 shadow-sm flex flex-wrap items-center justify-between gap-3 ${ui.card}`}>
         <div>
           <h2 className="text-lg font-extrabold">Day Match Schedule Planner</h2>
@@ -1424,7 +1436,8 @@ export default function ApexWarriors_App() {
     { id: 'home', label: 'Home', icon: Home },
     { id: 'matches', label: 'Matches', icon: Calendar },
     { id: 'scout', label: 'Scout', icon: ClipboardCheck },
-    { id: 'field', label: 'Field Map', icon: MapPin },
+    { id: 'auton', label: 'Auton', icon: Bot },
+    { id: 'field', label: 'Field', icon: MapPin },
     { id: 'progress', label: 'Progress', icon: TrendingUp },
     { id: 'pit', label: 'Pit', icon: Wrench },
     { id: 'guide', label: 'Guide', icon: BookOpen }
@@ -1471,6 +1484,7 @@ export default function ApexWarriors_App() {
         {activeTab === 'home' && renderHome()}
         {activeTab === 'matches' && renderMatches()}
         {activeTab === 'scout' && renderScout()}
+        {activeTab === 'auton' && <AutonTab ui={ui} isDark={isDark} initialAlliance={autonAlliance} />}
         {activeTab === 'field' && renderField()}
         {activeTab === 'progress' && renderProgress()}
         {activeTab === 'pit' && renderPit()}
@@ -1478,7 +1492,7 @@ export default function ApexWarriors_App() {
       </main>
 
       <nav className={`fixed bottom-0 inset-x-0 z-30 backdrop-blur border-t shadow-lg ${ui.nav}`}>
-        <div className="max-w-5xl mx-auto px-1 sm:px-4 h-16 grid grid-cols-7 items-center">
+        <div className="max-w-5xl mx-auto px-1 sm:px-4 h-16 grid grid-cols-8 items-center">
           {navTabs.map((item) => {
             const Icon = item.icon;
             const active = activeTab === item.id;
