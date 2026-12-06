@@ -105,7 +105,7 @@ export const ROUTINES = [
             turn(180, 'Turn around 180°'),
             move('farWP2', 'Drive down the lane to the far waypoint'),
             move('farAltShoot', 'Drive to the far shooting spot', { label: 'Far shot' }),
-            act('Settle, then shoot at 2470 RPM', 2.0, 'shoot'),
+            act('Settle, then shoot at 2490 RPM', 2.0, 'shoot'),
             move('farAltParkMid', 'Drive to the mid point'),
             move('farPark', 'Drive to the far parking spot', { label: 'Park' })
           ]),

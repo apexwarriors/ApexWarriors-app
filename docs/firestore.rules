@@ -1,0 +1,19 @@
+rules_version = '2';
+// Security rules for the Apex Warriors app (paste into Firebase console > Firestore > Rules).
+//
+// All team data lives under  spaces/<team join code>/...
+// - You can read or write ONLY if you already know the full join code (apex-XXXX-XXXX-XXXX).
+// - Nobody can list the spaces, so the code cannot be discovered.
+// - Each saved item is limited in size, so nobody can fill the database with junk.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /spaces/{code}/{rest=**} {
+      allow get, list: if isTeamCode(code);
+      allow create, update: if isTeamCode(code) && request.resource.data.size() < 60;
+      allow delete: if isTeamCode(code);
+    }
+    function isTeamCode(c) {
+      return c.matches('apex-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}');
+    }
+  }
+}

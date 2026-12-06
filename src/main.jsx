@@ -1,10 +1,10 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import './index.css';
-import App from './ApexWarriors_App.jsx';
+import App from './App.jsx';
+import { startServiceWorker } from './lib/updates.js';
+import { initSync } from './lib/sync.js';
 
-createRoot(document.getElementById('root')).render(
-  <React.StrictMode>
-    <App />
-  </React.StrictMode>
-);
+initSync();
+startServiceWorker();
+createRoot(document.getElementById('root')).render(<App />);

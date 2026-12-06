@@ -1,44 +1,27 @@
-# Apex Warriors 30451 — BioBuzz Companion
+# Apex Warriors 30451 app (v2)
 
-Offline-first team app for FTC Team 30451: matches, scouting, field plans, pit/battery
-checklist, and practice-log telemetry. Installs to the home screen on iPad, Android and
-laptops, and works with no signal after the first visit.
+Live: **https://kollurisn.github.io/ApexWarriors-app/**
 
-Live site (after first deploy): https://kollurisn.github.io/ApexWarriors-app/
+Scouting with a synced pick list, live match schedule, our Michigan and world ranking,
+autonomous play animations, pre-match checklist and batteries, and charts from all our robot logs
+(with a judge demo). Installs on iPad, phone and laptop and works with no signal.
 
-## How data moves at an event
-Game manual rule E301 bans team Wi-Fi, hotspots and Bluetooth in the venue, so the app
-never needs a network to share:
-- **Team Share → Show a QR / Scan a QR**: one scout report or match per code, camera to screen.
-- **Team Share → Export / Import**: one file with everything (AirDrop, Drive, USB).
-Each device keeps its own copy. Imports add and update; they never delete.
+- **How it works + exercises for the team:** [docs/HOW_OUR_APP_WORKS.md](docs/HOW_OUR_APP_WORKS.md)
+- **Turning on team cloud sync (mentor, once):** [docs/SETUP_FIREBASE.md](docs/SETUP_FIREBASE.md)
+- **Settings to change for each event:** `src/config/team.js`
 
-## Practice logs
-From the `2026_BioBuzz` folder on the team Mac:
+## Publish a change
+Commit and push in GitHub Desktop. GitHub Actions builds and publishes in about 2 minutes.
+Devices get it the next time they open the app with signal (or tap **Update now** if it is open).
 
+## Refresh the robot data
 ```
-python3 ApexWarriors_App/tools/build_log_summary.py logs ApexWarriors_App/tools/log_summary.json
+python3 tools/analyze_logs.py ../logs public/data/robot-data.json
 ```
+then commit and push. Note: this file is part of the public site.
 
-Then in the app: **Progress → Import logs → log_summary.json**. Raw `biobuzz_log_*.csv`
-files from the Control Hub can also be imported directly. The summary is not committed
-to GitHub (see .gitignore), so robot data stays off the public site.
-
-## First-time setup on GitHub (once)
-1. On github.com, create a new **public** repository named `apex-warriors-app`
-   (free GitHub Pages needs a public repo). Don't add a README.
-2. Repo → Settings → Pages → Source: **GitHub Actions**.
-3. In GitHub Desktop: File → Add Local Repository → pick this `ApexWarriors_App` folder →
-   "create a repository" → Publish to `kollurisn/apex-warriors-app`.
-4. The Actions tab shows the deploy; the site is live in about a minute.
-
-Every later change: commit + push in GitHub Desktop → the site updates itself. Devices pick
-up the new version the next time they open the app online.
-
-## Run locally
+## Run on a laptop
 ```
 npm install
 npm run dev
 ```
-Edit `src/ApexWarriors_App.jsx` (main app), `src/ProgressTab.jsx` (logs),
-`src/TeamShare.jsx` (QR / file transfer), `src/telemetry.js` (log parsing).

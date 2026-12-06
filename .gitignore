@@ -1,6 +1,7 @@
 node_modules/
 dist/
 .DS_Store
-tools/log_summary.json
+# leftovers from v1 / local folders
 apex-warriors-app/
 dist_new/
+tools/log_summary.json
