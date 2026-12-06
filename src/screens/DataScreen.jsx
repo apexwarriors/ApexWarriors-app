@@ -236,18 +236,18 @@ function Replay({ data }) {
       </Card>
       <div className="grid lg:grid-cols-5 gap-4">
         <Card className="lg:col-span-3">
-          <Field label={`Replay of ${run.id}`}>
-            <polyline points={poly(pts)} fill="none" stroke={color} strokeWidth="1" opacity="0.35" />
-            <polyline points={poly(pts.slice(0, i + 1))} fill="none" stroke={color} strokeWidth="1.8" strokeLinejoin="round" />
-            {cur && <Robot {...cur} color={color} />}
-          </Field>
-          <div className="flex items-center gap-2 mt-2">
+          <div className="flex items-center gap-2 mb-2">
             <Button style={{ background: color }} onClick={() => { if (t >= total - 0.01) setT(0); setPlaying(!playing); }}>
               {playing ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />} {playing ? 'Pause' : 'Play'}
             </Button>
             <input type="range" min="0" max={total} step="any" value={t} onChange={(e) => { setPlaying(false); setT(Number(e.target.value)); }} className="flex-1" aria-label="Scrub through the run" />
             <span className="font-display font-bold w-14 text-right">{t.toFixed(1)} s</span>
           </div>
+          <Field label={`Replay of ${run.id}`}>
+            <polyline points={poly(pts)} fill="none" stroke={color} strokeWidth="1" opacity="0.35" />
+            <polyline points={poly(pts.slice(0, i + 1))} fill="none" stroke={color} strokeWidth="1.8" strokeLinejoin="round" />
+            {cur && <Robot {...cur} color={color} />}
+          </Field>
         </Card>
         <Card className="lg:col-span-2">
           <Title>What happened</Title>

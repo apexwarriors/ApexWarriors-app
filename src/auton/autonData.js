@@ -30,13 +30,25 @@ export const P = {
 
 // Step helpers. move: drive to a pose; act: stay and do something; turn: rotate in place.
 const move = (to, text, opts = {}) => ({ kind: 'move', to, text, ...opts });
-const act = (text, secs, icon) => ({ kind: 'act', text, secs, icon });
+const act = (text, secs, icon, extra = {}) => ({ kind: 'act', text, secs, icon, ...extra });
+
+// Hive cells, in RED field coordinates (inches). Each hive is an arm with two cells: one toward the
+// audience (A) and one toward the far wall (F). Red and Blue hives sit side by side, 25.5 in apart.
+// Blue is drawn rotated 180 deg like the paths, so Red's A cell maps onto Blue's F cell, matching the
+// AprilTags in the code (Red Away scans 34-37 = red audience cell, Blue Away scans 42-45 = blue far cell).
+// Layout is approximate (from Competition Manual section 9 dimensions).
+export const HIVE = {
+  ours: { x: 59.25 },                  // our hive (Red frame)
+  theirs: { x: 84.75 },
+  cellY: { A: 72 - 15.4, F: 72 + 15.4 },
+  tags: { Red: { A: '34-37', F: '30-33' }, Blue: { A: '42-45', F: '38-41' } }   // tags on the cell each routine aims at
+};
 const turn = (h, text) => ({ kind: 'turn', h, text });
 
-const firstShot = [
+const firstShot = (cell) => [
   move('sp1', 'Drive forward to shooting spot SP1'),
   act('Spin up flywheel and scan our hive AprilTags', 1.2, 'scan'),
-  act('Hive UP: open the gate and shoot the preloaded pollen', 2.0, 'shoot')
+  act('Our cell is UP: open the gate and shoot the preloaded pollen (tip 1)', 2.0, 'shoot', { shot: cell })
 ];
 
 const sweep = (f1, deep, osc) => [
@@ -49,9 +61,10 @@ const sweep = (f1, deep, osc) => [
   act('Raise the tray, intake keeps running', 0.8, 'tray')
 ];
 
-const returnShoot = [
+const returnShoot = (cell, scenario) => [
   move('sp1', 'Return to SP1 with the collected pollen'),
-  act('Scan the hive tags again', 1.0, 'scan')
+  // "UP on return" means another robot tipped the hive back, so our first cell is up again
+  act('Scan the hive tags again', 1.0, 'scan', scenario === 'up' ? { setUp: cell } : {})
 ];
 
 export const ROUTINES = [
@@ -65,12 +78,13 @@ export const ROUTINES = [
       { id: 'up', label: 'Hive UP on return' },
       { id: 'down', label: 'Hive DOWN on return' }
     ],
+    firstCell: 'F',
     steps: (sc) => [
-      ...firstShot,
+      ...firstShot('F'),
       ...sweep('cF1', 'cF1Deep', 'cF1Osc'),
-      ...returnShoot,
+      ...returnShoot('F', sc),
       ...(sc === 'up'
-        ? [act('Hive UP: shoot the collected pollen', 2.0, 'shoot')]
+        ? [act('Our cell is UP again: shoot the collected pollen', 2.0, 'shoot', { shot: 'F' })]
         : [
             act('Hive DOWN: wait at SP1 and keep scanning (no shooting at a down cell)', 2.0, 'stop'),
             act('If it tips UP: wait 2 s to settle, then shoot. If not by 26 s: go park', 1.5, 'scan')
@@ -89,23 +103,24 @@ export const ROUTINES = [
       { id: 'up', label: 'Hive UP on return' },
       { id: 'down', label: 'Hive DOWN: far-side shot' }
     ],
+    firstCell: 'A',
     steps: (sc) => [
-      ...firstShot,
+      ...firstShot('A'),
       ...sweep('aF1', 'aF1Deep', 'aF1Osc'),
-      ...returnShoot,
+      ...returnShoot('A', sc),
       ...(sc === 'up'
         ? [
-            act('Hive UP: shoot the collected pollen', 2.0, 'shoot'),
+            act('Our cell is UP again: shoot the collected pollen', 2.0, 'shoot', { shot: 'A' }),
             move('aCorridor', 'Drive through the parking corridor'),
             move('aPark', 'Drive to the parking spot', { label: 'Park' })
           ]
         : [
-            act('Hive DOWN: go to the far side and shoot from there', 0.8, 'stop'),
+            act('Hive DOWN (we tipped it): our other cell is now UP, on the far side', 0.8, 'stop'),
             move('turnSpot', 'Back up to the turn spot'),
             turn(180, 'Turn around 180°'),
             move('farWP2', 'Drive down the lane to the far waypoint'),
             move('farAltShoot', 'Drive to the far shooting spot', { label: 'Far shot' }),
-            act('Settle, then shoot at 2490 RPM', 2.0, 'shoot'),
+            act('Settle, then shoot at 2490 RPM into our other cell (tip 2)', 2.0, 'shoot', { shot: 'F' }),
             move('farAltParkMid', 'Drive to the mid point'),
             move('farPark', 'Drive to the far parking spot', { label: 'Park' })
           ]),
@@ -122,12 +137,13 @@ export const ROUTINES = [
       { id: 'up', label: 'Hive UP on return' },
       { id: 'down', label: 'Hive DOWN on return' }
     ],
+    firstCell: 'A',
     steps: (sc) => [
-      ...firstShot,
+      ...firstShot('A'),
       ...sweep('aF1', 'aF1Deep', 'aF1Osc'),
-      ...returnShoot,
+      ...returnShoot('A', sc),
       ...(sc === 'up'
-        ? [act('Hive UP: shoot the collected pollen', 2.0, 'shoot')]
+        ? [act('Our cell is UP again: shoot the collected pollen', 2.0, 'shoot', { shot: 'A' })]
         : [act('Hive DOWN: shooter OFF, go straight to park (safe path)', 0.8, 'stop')]),
       move('aCorridor', 'Drive through the parking corridor'),
       move('aPark', 'Drive to the parking spot', { label: 'Park' }),
@@ -199,4 +215,22 @@ export function poseAt(timeline, t) {
     index: i,
     pose: { x: lerp(s.from.x, s.toPose.x, e), y: lerp(s.from.y, s.toPose.y, e), h: lerp(s.from.h, s.toPose.h, e) }
   };
+}
+
+// Which of our hive cells is UP at a moment of the play, and the shot in flight (if any).
+// Every shot is drawn as a successful tip (that is the plan); the real hit rate is on the Data tab.
+export function hiveAt(routine, timeline, index, t) {
+  const other = (c) => (c === 'A' ? 'F' : 'A');
+  let up = routine.firstCell;
+  let shot = null;
+  timeline.segs.forEach((s, i) => {
+    if (i > index) return;
+    if (s.setUp && i <= index) up = s.setUp;
+    if (s.shot) {
+      const f = Math.min(1, Math.max(0, (t - s.t0) / s.dur));
+      if (i < index || f >= 0.75) up = other(s.shot);           // the tip happens near the end of the burst
+      if (i === index && f < 1) shot = { cell: s.shot, f };
+    }
+  });
+  return { up, shot };
 }

@@ -2,8 +2,8 @@
 // The paths come from the Java autonomous code (src/auton/autonData.js has the numbers).
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Play, Pause, RotateCcw } from 'lucide-react';
-import { ROUTINES, P, toField, buildTimeline, poseAt } from '../auton/autonData.js';
-import { Field, Robot, Y, RED, BLUE } from '../components/Field.jsx';
+import { ROUTINES, P, HIVE, toField, buildTimeline, poseAt, hiveAt } from '../auton/autonData.js';
+import { Field, Robot, Hives, ShotTrail, Y, RED, BLUE } from '../components/Field.jsx';
 import { Card, Button, Segmented } from '../components/ui.jsx';
 import { useLocalSetting } from '../lib/sync.js';
 
@@ -26,7 +26,12 @@ export default function AutonScreen({ arg }) {
   const { index, pose } = poseAt(timeline, t);
   const fp = toField(pose, start, alliance);
   const color = alliance === 'Red' ? RED : BLUE;
-  const done = t >= timeline.total - 0.01;   // small tolerance: the slider can stop a hair short of the end
+  const done = t >= timeline.total - 0.01;
+  const hive = hiveAt(routine, timeline, index, t);
+  const cellAbs = (key) => {   // Red-frame cell -> field position for our alliance
+    const p = { x: HIVE.ours.x, y: HIVE.cellY[key] };
+    return alliance === 'Red' ? p : { x: 144 - p.x, y: 144 - p.y };
+  };   // small tolerance: the slider can stop a hair short of the end
 
   const last = useRef(null);
   useEffect(() => {
@@ -106,19 +111,7 @@ export default function AutonScreen({ arg }) {
 
       <div className="grid lg:grid-cols-5 gap-4">
         <Card className="lg:col-span-3">
-          <Field svgRef={svgRef} onClick={onFieldTap} highlight={placing ? color : null} label={`${alliance} ${routine.name} path`}>
-            {placing && <text x="72" y="10" textAnchor="middle" fontSize="6" fontWeight="700" fill={color}>Tap where the robot starts</text>}
-            <polyline points={poly(pts)} fill="none" stroke={color} strokeWidth="1" strokeDasharray="2 2" opacity="0.45" />
-            <polyline points={poly(donePts)} fill="none" stroke={color} strokeWidth="1.8" strokeLinejoin="round" />
-            {labels.map((l) => (
-              <g key={l.label}>
-                <circle cx={l.x} cy={Y(l.y)} r="1.6" fill={color} />
-                <text x={l.x > 118 ? l.x - 2.5 : l.x + 2.5} textAnchor={l.x > 118 ? 'end' : 'start'} y={Y(l.y) < 8 ? Y(l.y) + 6 : Y(l.y) - 2.5} fontSize="4.2" fontWeight="700" fill="#1E2328">{l.label}</text>
-              </g>
-            ))}
-            <Robot {...fp} color={color} />
-          </Field>
-          <div className="flex flex-wrap items-center gap-2 mt-2">
+          <div className="flex flex-wrap items-center gap-2 mb-2">
             <Button style={{ background: color }} onClick={() => { if (done) setT(0); setPlaying(!playing); }}>
               {playing ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />} {playing ? 'Pause' : done ? 'Replay' : 'Play'}
             </Button>
@@ -127,6 +120,25 @@ export default function AutonScreen({ arg }) {
             <input type="range" min="0" max={timeline.total} step="any" value={t} onChange={(e) => { setPlaying(false); setT(Number(e.target.value)); }} className="flex-1 min-w-[140px]" aria-label="Scrub through the play" />
             <Segmented value={speed} onChange={setSpeed} options={[{ value: 0.5, label: '½×' }, { value: 1, label: '1×' }, { value: 2, label: '2×' }]} />
           </div>
+          <Field svgRef={svgRef} onClick={onFieldTap} highlight={placing ? color : null} label={`${alliance} ${routine.name} path`}>
+            {placing && <text x="72" y="10" textAnchor="middle" fontSize="6" fontWeight="700" fill={color}>Tap where the robot starts</text>}
+            <Hives ours={alliance} up={hive.up} hiveX={HIVE.ours && { ours: HIVE.ours.x, theirs: HIVE.theirs.x }} cellY={HIVE.cellY}
+              tipFlash={hive.shot && hive.shot.f >= 0.75 ? cellAbs(hive.shot.cell) : null} />
+            <polyline points={poly(pts)} fill="none" stroke={color} strokeWidth="1" strokeDasharray="2 2" opacity="0.45" />
+            <polyline points={poly(donePts)} fill="none" stroke={color} strokeWidth="1.8" strokeLinejoin="round" />
+            {labels.map((l) => (
+              <g key={l.label}>
+                <circle cx={l.x} cy={Y(l.y)} r="1.6" fill={color} />
+                <text x={l.x > 118 ? l.x - 2.5 : l.x + 2.5} textAnchor={l.x > 118 ? 'end' : 'start'} y={Y(l.y) < 8 ? Y(l.y) + 6 : Y(l.y) - 2.5} fontSize="4.2" fontWeight="700" fill="#1E2328">{l.label}</text>
+              </g>
+            ))}
+            {hive.shot && hive.shot.f < 0.85 && <ShotTrail from={fp} to={cellAbs(hive.shot.cell)} f={hive.shot.f} />}
+            <Robot {...fp} color={color} />
+          </Field>
+          <p className="text-xs text-steel mt-1">
+            Hive: the filled cell is UP. This play aims at our cell with AprilTags {HIVE.tags[alliance][routine.firstCell]} first.
+            Every shot is drawn as a tip; real results are on the Data tab. Hive and start positions are approximate.
+          </p>
         </Card>
         <Card className="lg:col-span-2">
           <p className="text-xs text-steel mb-2">Driver Hub: {routine.opMode.replace('{A}', alliance)}</p>
