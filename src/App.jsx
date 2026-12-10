@@ -124,7 +124,6 @@ export default function App() {
 
       <main className="max-w-5xl mx-auto px-4 pt-4">
         <Screen arg={tab.arg} go={go} openShare={() => setShare(true)} />
-        {tab.id === 'home' && <button onClick={() => go('calibration')} className="mt-4 w-full text-left rounded-xl bg-paper border border-mist p-4"><span className="font-display font-bold text-lg">AI Smart Calibration Lab</span><span className="block text-steel text-sm">Improve my robot’s accuracy</span></button>}
       </main>
 
       {/* Bottom bar on phones */}
