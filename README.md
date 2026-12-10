@@ -2,7 +2,7 @@
 
 Live: https://apexwarriors.github.io/ApexWarriors-app
 
-AI Smart Calibration Lab: [Open Calibration Lab](https://apexwarriors.github.io/ApexWarriors-app/#calibration)
+AI Smart Calibration Lab: https://apexwarriors.github.io/ApexWarriors-app/#calibration
 
 ## About the project
 
