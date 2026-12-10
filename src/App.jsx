@@ -17,7 +17,19 @@ import TeamShare from './components/TeamShare.jsx';
 import logo from '../public/apex-logo.png';
 
 function CalibrationScreen() {
-  return <iframe title="AI Smart Calibration Lab" src={import.meta.env.BASE_URL + 'Calibration.html'} className="w-full border-0 rounded-xl bg-white" style={{height:'calc(100dvh - 150px)', minHeight: 480}} />;
+  const [html, setHtml] = useState('');
+  const [error, setError] = useState(false);
+  useEffect(() => {
+    let active = true;
+    fetch(import.meta.env.BASE_URL + 'Calibration.html', {cache: 'no-cache'})
+      .then(r => { if (!r.ok) throw new Error('Calibration unavailable'); return r.text(); })
+      .then(s => { if (!s.includes('APEX FIRST ENGINEERING LAB')) throw new Error('Unexpected page'); if (active) setHtml(s); })
+      .catch(() => { if (active) setError(true); });
+    return () => { active = false; };
+  }, []);
+  if (error) return <p>Calibration Lab could not load. Please refresh and try again.</p>;
+  if (!html) return <p>Loading Calibration Lab…</p>;
+  return <iframe title="AI Smart Calibration Lab" srcDoc={html} className="w-full border-0 rounded-xl bg-white" style={{height:'calc(100dvh - 150px)', minHeight: 480}} />;
 }
 
 const TABS = [
