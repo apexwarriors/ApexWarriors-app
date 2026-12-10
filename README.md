@@ -1,6 +1,6 @@
 # Apex Warriors 30451 app (v2)
 
-Live: **https://kollurisn.github.io/ApexWarriors-app/**
+Live: **https://apexwarriors.github.io/ApexWarriors-app/**\n\nAI Smart Calibration Lab: **https://apexwarriors.github.io/ApexWarriors-app/#calibration**
 
 Scouting with a synced pick list, live match schedule, our Michigan and world ranking,
 autonomous play animations, pre-match checklist and batteries, and charts from all our robot logs
