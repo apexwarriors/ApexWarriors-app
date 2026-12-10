@@ -3,7 +3,7 @@
 // To add a new tab: make a file in src/screens/, then add one line to TABS below.
 // ============================================================================
 import React, { useEffect, useState } from 'react';
-import { Home, CalendarDays, ClipboardList, Route, Wrench, ChartLine, Share2, RefreshCw } from 'lucide-react';
+import { Home, CalendarDays, ClipboardList, Route, Wrench, ChartLine, SlidersHorizontal, Share2, RefreshCw } from 'lucide-react';
 import { TEAM } from './config/team.js';
 import { BUILD, useUpdateCheck } from './lib/updates.js';
 import { useSyncStatus } from './lib/sync.js';
@@ -16,13 +16,18 @@ import DataScreen from './screens/DataScreen.jsx';
 import TeamShare from './components/TeamShare.jsx';
 import logo from '../public/apex-logo.png';
 
+function CalibrationScreen() {
+  return <iframe title="AI Smart Calibration Lab" src={import.meta.env.BASE_URL + 'Calibration.html'} className="w-full border-0 rounded-xl bg-white" style={{height:'calc(100dvh - 150px)', minHeight: 480}} />;
+}
+
 const TABS = [
   { id: 'home', label: 'Home', icon: Home, Screen: HomeScreen },
   { id: 'matches', label: 'Matches', icon: CalendarDays, Screen: MatchesScreen },
   { id: 'scout', label: 'Scout', icon: ClipboardList, Screen: ScoutScreen },
   { id: 'auton', label: 'Auton', icon: Route, Screen: AutonScreen },
   { id: 'robot', label: 'Robot', icon: Wrench, Screen: RobotScreen },
-  { id: 'data', label: 'Data', icon: ChartLine, Screen: DataScreen }
+  { id: 'data', label: 'Data', icon: ChartLine, Screen: DataScreen },
+  { id: 'calibration', label: 'Calibration', icon: SlidersHorizontal, Screen: CalibrationScreen }
 ];
 
 // The address bar remembers the tab, e.g. ...#scout  (so a tab can be shared or bookmarked)
@@ -107,11 +112,12 @@ export default function App() {
 
       <main className="max-w-5xl mx-auto px-4 pt-4">
         <Screen arg={tab.arg} go={go} openShare={() => setShare(true)} />
+        {tab.id === 'home' && <button onClick={() => go('calibration')} className="mt-4 w-full text-left rounded-xl bg-paper border border-mist p-4"><span className="font-display font-bold text-lg">AI Smart Calibration Lab</span><span className="block text-steel text-sm">Improve my robot’s accuracy</span></button>}
       </main>
 
       {/* Bottom bar on phones */}
       <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-paper border-t border-mist pb-[env(safe-area-inset-bottom)]" aria-label="Main">
-        <div className="grid grid-cols-6">
+        <div className="grid grid-cols-7">
           {TABS.map((t) => <NavButton key={t.id} t={t} active={tab.id === t.id} onClick={() => go(t.id)} />)}
         </div>
       </nav>
