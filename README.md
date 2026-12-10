@@ -1,6 +1,6 @@
 # Apex Warriors 30451 app
 
-Live: [Apex Warriors App](https://apexwarriors.github.io/ApexWarriors-app)
+Live: https://apexwarriors.github.io/ApexWarriors-app
 
 AI Smart Calibration Lab: [Open Calibration Lab](https://apexwarriors.github.io/ApexWarriors-app/#calibration)
 
