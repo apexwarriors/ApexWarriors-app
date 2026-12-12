@@ -6,7 +6,7 @@ import { useEvent } from '../lib/events.js';
 import EventPicker from '../components/EventPicker.jsx';
 import TeamCard from '../components/TeamCard.jsx';
 import ProgressCard from '../components/ProgressCard.jsx';
-import { useTeamStats, allianceStrength, links } from '../lib/teamStats.js';
+import { useTeamStats, useTeamNames, allianceStrength, links } from '../lib/teamStats.js';
 import { useSchedule, ourAlliance } from '../lib/schedule.js';
 import { ageText } from '../lib/ftcscout.js';
 import { useList } from '../lib/sync.js';
@@ -19,6 +19,7 @@ export default function MatchesScreen({ go }) {
   const [show, setShow] = useState('ours');
   const sched = useSchedule(eventCode);
   const stats = useTeamStats(eventCode);
+  const names = useTeamNames(eventCode);
   const [card, setCard] = useState(null); // { n, side }
   const [notes, notesApi] = useList('matchNotes');
   const list = show === 'ours' ? sched.ours : sched.matches;
@@ -51,19 +52,19 @@ export default function MatchesScreen({ go }) {
         </div>
       </Card>
 
-      {show === 'rank' ? <div className="space-y-4"><ProgressCard matches={sched.matches} stats={stats.map} /><Rankings map={stats.map} at={stats.at} openTeam={(n) => setCard({ n })} /></div> : (
+      {show === 'rank' ? <div className="space-y-4"><ProgressCard matches={sched.matches} stats={stats.map} /><Rankings map={stats.map} names={names} at={stats.at} openTeam={(n) => setCard({ n })} /></div> : (
       <div className="space-y-2">
         {list.length === 0 && <Card><p className="text-steel">No matches to show.</p></Card>}
-        {list.map((m) => <MatchRow key={m.key} m={m} isNext={sched.next?.key === m.key} go={go} stats={stats.map} openTeam={(n, side) => setCard({ n, side })}
+        {list.map((m) => <MatchRow key={m.key} m={m} isNext={sched.next?.key === m.key} go={go} stats={stats.map} names={names} openTeam={(n, side) => setCard({ n, side })}
           note={notes.find((n) => n.matchKey === `${eventCode}:${m.key}`)} notesApi={notesApi} eventCode={eventCode} />)}
       </div>
       )}
-      {card && <TeamCard n={card.n} side={card.side} s={stats.map[card.n]} eventCode={eventCode} onClose={() => setCard(null)} />}
+      {card && <TeamCard n={card.n} name={names[card.n]} side={card.side} s={stats.map[card.n]} eventCode={eventCode} onClose={() => setCard(null)} />}
     </div>
   );
 }
 
-function MatchRow({ m, isNext, go, note, notesApi, eventCode, stats, openTeam }) {
+function MatchRow({ m, isNext, go, note, notesApi, eventCode, stats, names, openTeam }) {
   const al = ourAlliance(m);
   const [editing, setEditing] = useState(false);
   const [text, setText] = useState(note?.text || '');
@@ -71,8 +72,11 @@ function MatchRow({ m, isNext, go, note, notesApi, eventCode, stats, openTeam })
     const s = stats[n];
     return (
       <button key={n} type="button" onClick={() => openTeam(n, side)} aria-label={`Team ${n} details`}
-        className="text-left rounded-md px-1.5 py-0.5 hover:bg-white/60 active:bg-white">
-        <span className={`block leading-tight ${n === TEAM.number ? 'underline decoration-2 underline-offset-2' : ''}`}>{n}</span>
+        className="w-full text-left rounded-md px-1.5 py-1 hover:bg-white/60 active:bg-white">
+        <span className="flex items-baseline gap-1.5 min-w-0">
+          <span className={`leading-tight shrink-0 ${n === TEAM.number ? 'underline decoration-2 underline-offset-2' : ''}`}>{n}</span>
+          {names[n] && <span className="truncate text-sm font-sans font-semibold text-ink/80" title={names[n]}>{names[n]}</span>}
+        </span>
         <span className="block text-[11px] font-sans font-normal text-ink/70 leading-tight">
           {s?.played ? `#${s.rank} · OPR ${Math.round(s.opr)}` : 'tap for info'}
         </span>
@@ -98,8 +102,8 @@ function MatchRow({ m, isNext, go, note, notesApi, eventCode, stats, openTeam })
         )}
       </div>
       <div className="grid grid-cols-2 gap-2 mt-2 font-display font-semibold text-lg">
-        <div className="rounded-lg bg-red/10 px-1.5 py-1 text-red flex flex-wrap gap-x-1">{m.red.map(t('Red'))}</div>
-        <div className="rounded-lg bg-blue/10 px-1.5 py-1 text-blue flex flex-wrap gap-x-1">{m.blue.map(t('Blue'))}</div>
+        <div className="rounded-lg bg-red/10 p-1 text-red min-w-0 divide-y divide-red/15">{m.red.map(t('Red'))}</div>
+        <div className="rounded-lg bg-blue/10 p-1 text-blue min-w-0 divide-y divide-blue/15">{m.blue.map(t('Blue'))}</div>
       </div>
       {!m.played && redStr != null && blueStr != null && (
         <p className="mt-1.5 text-sm text-steel">
@@ -125,7 +129,7 @@ function MatchRow({ m, isNext, go, note, notesApi, eventCode, stats, openTeam })
 }
 
 // LIVE RANKINGS at this event (from FTCScout), best first. Our row is highlighted.
-function Rankings({ map, at, openTeam }) {
+function Rankings({ map, names = {}, at, openTeam }) {
   const rows = Object.entries(map).map(([n, s]) => ({ n: Number(n), ...s }))
     .sort((a, b) => (a.rank || 999) - (b.rank || 999) || a.n - b.n);
   const ranked = rows.filter((r) => r.played > 0);
@@ -150,7 +154,10 @@ function Rankings({ map, at, openTeam }) {
               <tr key={r.n} onClick={() => openTeam(r.n)}
                 className={`border-b border-mist/50 cursor-pointer ${r.n === TEAM.number ? 'bg-pollen/40 font-semibold' : 'hover:bg-field'}`}>
                 <td className="py-2 px-1 font-display font-bold text-lg">#{r.rank}</td>
-                <td className="py-2 px-1 font-display font-semibold text-lg">{r.n}{r.n === TEAM.number && <span className="ml-2 text-xs font-sans">us</span>}</td>
+                <td className="py-2 px-1">
+                  <div className="font-display font-semibold text-lg leading-tight">{r.n}{r.n === TEAM.number && <span className="ml-2 text-xs font-sans">us</span>}</div>
+                  {names[r.n] && <div className="text-xs text-steel leading-tight">{names[r.n]}</div>}
+                </td>
                 <td className="py-2 px-1">{r.wins}-{r.losses}-{r.ties}</td>
                 <td className="py-2 px-1 text-right">{r.rp}</td>
                 <td className="py-2 px-1 text-right">{r.opr != null ? Math.round(r.opr) : '–'}</td>

@@ -27,6 +27,30 @@ export async function getJson(path, { timeoutMs = 10000 } = {}) {
   }
 }
 
+// FTCScout's GraphQL service: used only for things the simple service does not have (team names).
+// Same rules: try the internet, save a copy, fall back to the saved copy.
+export async function getGraph(saveAs, query, variables, { timeoutMs = 10000 } = {}) {
+  const ctl = new AbortController();
+  const t = setTimeout(() => ctl.abort(), timeoutMs);
+  try {
+    const res = await fetch('https://api.ftcscout.org/graphql', {
+      method: 'POST', signal: ctl.signal, headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ query, variables })
+    });
+    if (!res.ok) throw new Error(`FTCScout error ${res.status}`);
+    const json = await res.json();
+    if (json.errors) throw new Error(json.errors[0]?.message || 'FTCScout error');
+    try { localStorage.setItem(KEY + saveAs, JSON.stringify({ at: Date.now(), data: json.data })); } catch { /* full */ }
+    return { ok: true, data: json.data, at: Date.now(), live: true };
+  } catch (e) {
+    const saved = readSaved(saveAs);
+    if (saved) return { ok: true, data: saved.data, at: saved.at, live: false };
+    return { ok: false, error: e.name === 'AbortError' ? 'FTCScout did not answer in 10 s' : 'No signal and nothing saved yet' };
+  } finally {
+    clearTimeout(t);
+  }
+}
+
 export function readSaved(path) {
   try { const v = localStorage.getItem(KEY + path); return v ? JSON.parse(v) : null; } catch { return null; }
 }

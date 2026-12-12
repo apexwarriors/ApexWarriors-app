@@ -22,7 +22,7 @@ function Link({ href, children }) {
   );
 }
 
-export default function TeamCard({ n, s, eventCode, side, onClose }) {
+export default function TeamCard({ n, name, s, eventCode, side, onClose }) {
   const ours = n === TEAM.number;
   const played = s?.played || 0;
   return (
@@ -31,6 +31,7 @@ export default function TeamCard({ n, s, eventCode, side, onClose }) {
         <div className="flex items-center justify-between gap-2">
           <div>
             <h2 className={`font-display font-bold text-3xl ${side === 'Red' ? 'text-red' : side === 'Blue' ? 'text-blue' : ''}`}>Team {n}</h2>
+            {name && <p className="font-display font-semibold text-xl leading-tight">{name}</p>}
             <p className="text-sm text-steel">{ours ? 'That’s us!' : side ? `${side} alliance in this match` : ''}</p>
           </div>
           <button onClick={onClose} aria-label="Close" className="w-11 h-11 flex items-center justify-center rounded-lg bg-field"><X className="w-5 h-5" /></button>

@@ -5,7 +5,7 @@
 // ============================================================================
 import { useCallback, useEffect, useState } from 'react';
 import { SEASON } from '../config/team.js';
-import { getJson, paths, readSaved } from './ftcscout.js';
+import { getJson, getGraph, paths, readSaved } from './ftcscout.js';
 
 const r1 = (x) => (typeof x === 'number' ? Math.round(x * 10) / 10 : null);
 
@@ -40,6 +40,23 @@ export function useTeamStats(eventCode) {
     return () => clearInterval(id);
   }, [refresh, path]);
   return { ...state, refresh };
+}
+
+// TEAM NAMES at this event: one request for all of them, saved on the device.
+const NAMES_Q = 'query($s:Int!,$c:String!){ eventByCode(season:$s, code:$c){ teams { teamNumber team { name } } } }';
+const namesKey = (event) => `names/${SEASON}/${event}`;
+const toNames = (data) => Object.fromEntries((data?.eventByCode?.teams || []).map((t) => [t.teamNumber, t.team?.name || '']));
+
+export function useTeamNames(eventCode) {
+  const [names, setNames] = useState(() => toNames(readSaved(namesKey(eventCode))?.data));
+  useEffect(() => {
+    if (!eventCode) return undefined;
+    setNames(toNames(readSaved(namesKey(eventCode))?.data));
+    let alive = true;
+    getGraph(namesKey(eventCode), NAMES_Q, { s: SEASON, c: eventCode }).then((r) => { if (alive && r.ok) setNames(toNames(r.data)); });
+    return () => { alive = false; };
+  }, [eventCode]);
+  return names;
 }
 
 // Sum of OPR = a rough guess of how many points an alliance scores (penalties not included)
