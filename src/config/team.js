@@ -14,9 +14,9 @@ export const SEASON = 2026;
 // FIRST in Michigan region code (used for the Michigan ranking)
 export const REGION = 'USMI';
 
-// The event we are at (or going to next). Find the code in the address of the event page on
-// ftc-events.firstinspires.org, e.g. .../2026/USMIOCLT -> 'USMIOCLT'.
-// Kids can also type a different code on the Matches screen; that only changes their own device.
+// Backup event, used only if FTCScout has not listed our events yet.
+// Normally the app picks the event by itself (today's event, or the next one) from our
+// FTCScout event list, and anyone can choose another event on the Matches screen.
 export const EVENT = {
   code: 'USMIOCLT',
   name: 'OCCRA League Tournament',

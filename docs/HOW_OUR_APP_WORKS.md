@@ -20,7 +20,7 @@ src/
   App.jsx               The frame: header, update bar, the six tabs
   screens/              One file per tab:
     HomeScreen.jsx        next match + our rankings
-    MatchesScreen.jsx     live schedule
+    MatchesScreen.jsx     live schedule + event picker
     ScoutScreen.jsx       scouting form, reports, pick list
     AutonScreen.jsx       autonomous play animations
     RobotScreen.jsx       pre-match checklist, batteries
@@ -69,9 +69,10 @@ Say we want to record whether a robot **can pick up nectar**.
    line and change it to `<Toggle label="Picks up nectar" on={r.pickNectar} onChange={set('pickNectar')} />`
 3. Save and test: make a report, look at it in Reports.
 
-### Exercise 3: get ready for a new event (5 minutes)
-Find the event code on ftc-events.firstinspires.org (the last part of the event's address).
-Put it in `src/config/team.js` under `EVENT`, publish, and check the Matches tab.
+### Exercise 3: get ready for a new event (2 minutes)
+Nothing to type! Once we sign up for an event, FTCScout lists it and the app picks it by itself
+on event day (Matches tab, Event: **Automatic**). To look at a different event, choose it from
+the same list. The code that does this is in `src/lib/events.js`.
 
 ## Refreshing the robot data
 After practice, copy the robot's logs into `2026_BioBuzz/logs/` as usual, then from the app folder:

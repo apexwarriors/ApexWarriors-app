@@ -39,7 +39,7 @@ Recommendations must be tested on the physical robot. Prediction error can be es
 
 - **How it works + exercises for the team:** [docs/HOW_OUR_APP_WORKS.md](docs/HOW_OUR_APP_WORKS.md)
 - **Turning on team cloud sync (mentor, once):** [docs/SETUP_FIREBASE.md](docs/SETUP_FIREBASE.md)
-- **Settings to change for each event:** `src/config/team.js`
+- **Team settings:** `src/config/team.js` (the event is picked automatically from our FTCScout event list)
 
 ## Publish a change
 Commit and push in GitHub Desktop. GitHub Actions builds and publishes in about 2 minutes.

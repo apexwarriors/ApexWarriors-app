@@ -1,17 +1,18 @@
 // MATCHES: the live schedule for the event (from FTCScout), our matches first.
 import React, { useState } from 'react';
 import { RefreshCw, ExternalLink } from 'lucide-react';
-import { TEAM, EVENT, SEASON } from '../config/team.js';
+import { TEAM, SEASON } from '../config/team.js';
+import { useEvent } from '../lib/events.js';
+import EventPicker from '../components/EventPicker.jsx';
 import { useSchedule, ourAlliance } from '../lib/schedule.js';
 import { ageText } from '../lib/ftcscout.js';
-import { useLocalSetting, useList } from '../lib/sync.js';
+import { useList } from '../lib/sync.js';
 import { Card, Title, Button, Note, Segmented } from '../components/ui.jsx';
 
 const time = (iso) => (iso ? new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) : 'TBD');
 
 export default function MatchesScreen({ go }) {
-  const [eventCode, setEventCode] = useLocalSetting('event', EVENT.code);
-  const [draft, setDraft] = useState(eventCode);
+  const { code: eventCode } = useEvent();
   const [show, setShow] = useState('ours');
   const sched = useSchedule(eventCode);
   const [notes, notesApi] = useList('matchNotes');
@@ -27,13 +28,9 @@ export default function MatchesScreen({ go }) {
         </Title>
         {sched.changed && <div className="mb-2"><Note tone="warn">The schedule changed since you last looked.</Note></div>}
         {sched.message && <div className="mb-2"><Note>{sched.message}</Note></div>}
+        <div className="mb-3 max-w-md"><EventPicker /></div>
         <div className="flex flex-wrap items-center gap-3">
           <Segmented value={show} onChange={setShow} options={[{ value: 'ours', label: `Our matches (${sched.ours.length})` }, { value: 'all', label: `All (${sched.matches.length})` }]} />
-          <form className="flex items-center gap-2" onSubmit={(e) => { e.preventDefault(); setEventCode(draft.trim().toUpperCase()); }}>
-            <label htmlFor="ev" className="text-sm text-steel">Event code</label>
-            <input id="ev" value={draft} onChange={(e) => setDraft(e.target.value.toUpperCase())} className="w-32 min-h-10 px-2 rounded-lg border border-mist bg-field font-semibold" />
-            {draft !== eventCode && <Button variant="quiet" type="submit">Use</Button>}
-          </form>
           <a className="inline-flex items-center gap-1 text-sm font-semibold text-blue" target="_blank" rel="noreferrer"
             href={`https://ftc-events.firstinspires.org/${SEASON}/${eventCode}/qualifications`}>
             <ExternalLink className="w-4 h-4" /> Official FIRST page

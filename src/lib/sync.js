@@ -43,8 +43,8 @@ export function useSyncStatus() { useBus(); return { ...status }; }
 const setStatus = (p) => { Object.assign(status, p); bump(); };
 
 // ---------- local storage helpers ----------
-const lsGet = (k, d) => { try { const v = localStorage.getItem(LS + k); return v ? JSON.parse(v) : d; } catch { return d; } };
-const lsSet = (k, v) => { try { localStorage.setItem(LS + k, JSON.stringify(v)); } catch { /* full */ } };
+export const lsGet = (k, d) => { try { const v = localStorage.getItem(LS + k); return v ? JSON.parse(v) : d; } catch { return d; } };
+export const lsSet = (k, v) => { try { localStorage.setItem(LS + k, JSON.stringify(v)); } catch { /* full */ } };
 
 // ---------- Firestore (loaded only when needed) ----------
 let fs = null;      // { db, api }

@@ -1,16 +1,16 @@
 // HOME: our next match (big), our rankings, the event, and shortcuts.
 import React from 'react';
-import { TEAM, EVENT } from '../config/team.js';
+import { TEAM } from '../config/team.js';
+import { useEvent } from '../lib/events.js';
 import { useSchedule, ourAlliance } from '../lib/schedule.js';
 import { useRankings } from '../lib/rankings.js';
 import { ageText } from '../lib/ftcscout.js';
-import { useLocalSetting } from '../lib/sync.js';
 import { Card, Title, Button, Note } from '../components/ui.jsx';
 
 const time = (iso) => (iso ? new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) : 'Time not set');
 
 export default function HomeScreen({ go }) {
-  const [eventCode] = useLocalSetting('event', EVENT.code);
+  const { code: eventCode, event } = useEvent();
   const sched = useSchedule(eventCode);
   const ranks = useRankings();
   const next = sched.next;
@@ -27,7 +27,7 @@ export default function HomeScreen({ go }) {
         {next ? (
           <div className="grid sm:grid-cols-[1fr_auto]">
             <div className="p-5">
-              <p className="text-white/70 text-sm">Our next match at {eventCode}</p>
+              <p className="text-white/70 text-sm">Our next match at {event.name}</p>
               <div className="flex items-baseline gap-4 mt-1">
                 <span className="font-display font-bold text-6xl leading-none">{next.label}</span>
                 <span className="font-display font-semibold text-2xl text-pollen">{time(next.time)}</span>
@@ -50,7 +50,7 @@ export default function HomeScreen({ go }) {
           </div>
         ) : (
           <div className="p-5">
-            <p className="text-white/70 text-sm">Event {eventCode}</p>
+            <p className="text-white/70 text-sm">{event.name}</p>
             <p className="font-display font-bold text-3xl mt-1">{sched.matches.length ? 'No more matches for us here' : 'Schedule not posted yet'}</p>
             <p className="text-white/70 text-sm mt-2">{sched.message || 'The schedule appears here as soon as FIRST publishes it.'}</p>
           </div>

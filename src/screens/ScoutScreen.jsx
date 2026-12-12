@@ -1,8 +1,8 @@
 // SCOUT: one report per robot per match, the list of reports, and the pick list.
 import React, { useMemo, useState } from 'react';
 import { ArrowUp, ArrowDown, Trash2, Ban } from 'lucide-react';
-import { EVENT } from '../config/team.js';
-import { useList, useDoc, useLocalSetting } from '../lib/sync.js';
+import { useEvent } from '../lib/events.js';
+import { useList, useDoc } from '../lib/sync.js';
 import { useSchedule } from '../lib/schedule.js';
 import { POINTS, EMPTY_REPORT, autoPoints, teleopPoints, totalPoints, teamSummaries } from '../lib/scoring.js';
 import { Card, Title, Button, Stepper, Toggle, Segmented, Note } from '../components/ui.jsx';
@@ -25,7 +25,7 @@ export default function ScoutScreen() {
 }
 
 function NewReport({ api }) {
-  const [eventCode] = useLocalSetting('event', EVENT.code);
+  const { code: eventCode } = useEvent();
   const sched = useSchedule(eventCode);
   const [r, setR] = useState(EMPTY_REPORT);
   const [saved, setSaved] = useState('');
@@ -138,7 +138,7 @@ function ReportList({ reports, api }) {
 }
 
 function PickList({ reports }) {
-  const [eventCode] = useLocalSetting('event', EVENT.code);
+  const { code: eventCode } = useEvent();
   const [sort, setSort] = useState('total');
   const [pick, setPick] = useDoc('picklist', { order: [], dnp: [] });
   const rows = useMemo(() => teamSummaries(reports.filter((r) => !r.event || r.event === eventCode)), [reports, eventCode]);
