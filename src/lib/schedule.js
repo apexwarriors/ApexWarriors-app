@@ -6,6 +6,12 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { TEAM } from '../config/team.js';
 import { getJson, paths, readSaved } from './ftcscout.js';
 
+// The parts of an alliance's score that matter for ranking (manual Table 10-2 and 13-1)
+const detail = (s) => (s ? {
+  np: s.totalPointsNp ?? null, auto: s.autoPoints ?? null, tips: s.tips ?? null,
+  swarm: !!s.swarmRp, poll1: !!s.pollinator1Rp, poll2: !!s.pollinator2Rp
+} : null);
+
 // Turns FTCScout's match list into simple rows
 export function normalize(raw) {
   const list = Array.isArray(raw) ? raw : raw?.matches || [];
@@ -16,18 +22,24 @@ export function normalize(raw) {
       a: String(t.alliance || t.station || '').toLowerCase().startsWith('b') ? 'Blue' : 'Red'
     }));
     const sc = m.scores || {};
-    const short = /qual/i.test(level) ? 'Q' : /semi/i.test(level) ? 'SF' : /final/i.test(level) ? 'F' : 'P';
+    const short = /qual/i.test(level) ? 'Q' : /semi/i.test(level) ? 'SF' : /^final/i.test(level) ? 'F' : 'P';
     const red = sc.red?.totalPoints ?? null, blue = sc.blue?.totalPoints ?? null;
+    // FTCScout gives the match number as "id": quals 1, 2, 3...; playoffs 20000 + series x 1000 + game (23001 = series 3, game 1)
+    const num = m.matchNum ?? (m.id < 10000 ? m.id : m.id % 1000);
+    const playoff = short !== 'Q';
     return {
-      key: `${short}${m.series || 0}-${m.matchNum}`,
-      label: short === 'Q' ? `Q${m.matchNum}` : `${short}${m.series ? m.series + '-' : ''}${m.matchNum}`,
-      order: (short === 'Q' ? 0 : 1000) + (m.series || 0) * 50 + (m.matchNum || 0),
+      key: `${short}${m.series || 0}-${num}`,
+      num, playoff,
+      label: !playoff ? `Match ${num}` : `Playoff ${m.series || num}${m.series && num > 1 ? ' game ' + num : ''}`,
+      order: (playoff ? 1000 : 0) + (m.series || 0) * 50 + (num || 0),
       time: m.actualStartTime || m.scheduledStartTime || null,
       played: m.hasBeenPlayed ?? (red !== null && blue !== null),
       red: teams.filter((t) => t.a === 'Red').map((t) => t.n),
       blue: teams.filter((t) => t.a === 'Blue').map((t) => t.n),
       redScore: red,
-      blueScore: blue
+      blueScore: blue,
+      red_: detail(sc.red), blue_: detail(sc.blue),
+      surrogates: (m.teams || []).filter((t) => t.surrogate).map((t) => t.teamNumber)
     };
   }).sort((a, b) => a.order - b.order);
 }

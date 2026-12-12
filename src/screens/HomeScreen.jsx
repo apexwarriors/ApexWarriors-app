@@ -6,6 +6,8 @@ import { useSchedule, ourAlliance } from '../lib/schedule.js';
 import { useRankings } from '../lib/rankings.js';
 import { ageText } from '../lib/ftcscout.js';
 import { Card, Title, Button, Note } from '../components/ui.jsx';
+import ProgressCard from '../components/ProgressCard.jsx';
+import { useTeamStats } from '../lib/teamStats.js';
 
 const time = (iso) => (iso ? new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) : 'Time not set');
 
@@ -13,6 +15,7 @@ export default function HomeScreen({ go }) {
   const { code: eventCode, event } = useEvent();
   const sched = useSchedule(eventCode);
   const ranks = useRankings();
+  const stats = useTeamStats(eventCode);
   const next = sched.next;
   const al = next && ourAlliance(next);
   const partner = next && (al === 'Red' ? next.red : next.blue).filter((n) => n !== TEAM.number);
@@ -61,6 +64,8 @@ export default function HomeScreen({ go }) {
         </div>
       </section>
 
+      <ProgressCard matches={sched.matches} stats={stats.map} compact />
+
       <Card>
         <Title sub="From FTCScout: best OPR this season (estimated points we add per match).">Our ranking</Title>
         <div className="grid grid-cols-2 gap-3">
@@ -69,11 +74,11 @@ export default function HomeScreen({ go }) {
         </div>
         {ranks.mi && (
           <div className="mt-3 grid grid-cols-3 gap-2 text-sm">
-            {[['Auto', 'auto'], ['TeleOp', 'dc'], ['Endgame', 'eg']].map(([lab, k]) => (
+            {[['Auto', 'auto'], ['TeleOp', 'dc'], ['Endgame', 'eg']].filter(([, k]) => ranks.mi.data?.[k]).map(([lab, k]) => (
               <div key={k} className="rounded-lg bg-field p-2">
                 <div className="text-steel text-xs">{lab}</div>
                 <div className="font-display font-bold text-lg">{ranks.mi.data[k].value.toFixed(1)}</div>
-                <div className="text-xs text-steel">#{ranks.mi.data[k].rank} MI{ranks.world ? `, #${ranks.world.data[k].rank} world` : ''}</div>
+                <div className="text-xs text-steel">#{ranks.mi.data[k].rank} MI{ranks.world?.data?.[k] ? `, #${ranks.world.data[k].rank} world` : ''}</div>
               </div>
             ))}
           </div>
@@ -94,6 +99,7 @@ export default function HomeScreen({ go }) {
 function RankBox({ label, r }) {
   if (!r) return <div className="rounded-lg bg-field p-3"><div className="text-sm text-steel">{label}</div><div className="font-display font-bold text-2xl">–</div></div>;
   const d = r.data;
+  if (!d?.tot || !d.count) return <div className="rounded-lg bg-field p-3"><div className="text-sm text-steel">{label}</div><div className="font-display font-bold text-2xl">–</div></div>;
   const pct = Math.max(1, Math.round((d.tot.rank / d.count) * 100));
   return (
     <div className="rounded-lg bg-field p-3">

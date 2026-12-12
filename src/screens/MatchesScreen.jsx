@@ -4,6 +4,9 @@ import { RefreshCw, ExternalLink } from 'lucide-react';
 import { TEAM, SEASON } from '../config/team.js';
 import { useEvent } from '../lib/events.js';
 import EventPicker from '../components/EventPicker.jsx';
+import TeamCard from '../components/TeamCard.jsx';
+import ProgressCard from '../components/ProgressCard.jsx';
+import { useTeamStats, allianceStrength, links } from '../lib/teamStats.js';
 import { useSchedule, ourAlliance } from '../lib/schedule.js';
 import { ageText } from '../lib/ftcscout.js';
 import { useList } from '../lib/sync.js';
@@ -15,43 +18,68 @@ export default function MatchesScreen({ go }) {
   const { code: eventCode } = useEvent();
   const [show, setShow] = useState('ours');
   const sched = useSchedule(eventCode);
+  const stats = useTeamStats(eventCode);
+  const [card, setCard] = useState(null); // { n, side }
   const [notes, notesApi] = useList('matchNotes');
   const list = show === 'ours' ? sched.ours : sched.matches;
+  const refreshAll = () => { sched.refresh(); stats.refresh(); };
 
   return (
     <div className="space-y-4">
       <Card>
         <Title
           sub={sched.at ? `Updated ${ageText(sched.at)}${sched.live ? '' : ' (saved copy)'}. Refreshes every minute when there is signal.` : 'Not loaded yet.'}
-          right={<Button variant="quiet" onClick={sched.refresh} disabled={sched.busy} aria-label="Refresh schedule"><RefreshCw className={`w-4 h-4 ${sched.busy ? 'animate-spin' : ''}`} /> Refresh</Button>}>
+          right={<Button variant="quiet" onClick={refreshAll} disabled={sched.busy} aria-label="Refresh schedule"><RefreshCw className={`w-4 h-4 ${sched.busy ? 'animate-spin' : ''}`} /> Refresh</Button>}>
           Schedule
         </Title>
         {sched.changed && <div className="mb-2"><Note tone="warn">The schedule changed since you last looked.</Note></div>}
         {sched.message && <div className="mb-2"><Note>{sched.message}</Note></div>}
         <div className="mb-3 max-w-md"><EventPicker /></div>
+        <p className="text-sm text-steel mb-3">Tap any team number to see its rank, record and OPR (about how many points it adds to its alliance), with links for more.</p>
         <div className="flex flex-wrap items-center gap-3">
-          <Segmented value={show} onChange={setShow} options={[{ value: 'ours', label: `Our matches (${sched.ours.length})` }, { value: 'all', label: `All (${sched.matches.length})` }]} />
+          <Segmented value={show} onChange={setShow} options={[{ value: 'ours', label: `Our matches (${sched.ours.length})` }, { value: 'all', label: `All (${sched.matches.length})` }, { value: 'rank', label: 'Rankings' }]} />
           <a className="inline-flex items-center gap-1 text-sm font-semibold text-blue" target="_blank" rel="noreferrer"
             href={`https://ftc-events.firstinspires.org/${SEASON}/${eventCode}/qualifications`}>
             <ExternalLink className="w-4 h-4" /> Official FIRST page
           </a>
+          <a className="inline-flex items-center gap-1 text-sm font-semibold text-blue" target="_blank" rel="noreferrer" href={links.firstRankings(eventCode)}>
+            <ExternalLink className="w-4 h-4" /> Rankings (FIRST)
+          </a>
+          <a className="inline-flex items-center gap-1 text-sm font-semibold text-blue" target="_blank" rel="noreferrer" href={links.scoutRankings(eventCode)}>
+            <ExternalLink className="w-4 h-4" /> Rankings and OPR (FTCScout)
+          </a>
         </div>
       </Card>
 
+      {show === 'rank' ? <div className="space-y-4"><ProgressCard matches={sched.matches} stats={stats.map} /><Rankings map={stats.map} at={stats.at} openTeam={(n) => setCard({ n })} /></div> : (
       <div className="space-y-2">
         {list.length === 0 && <Card><p className="text-steel">No matches to show.</p></Card>}
-        {list.map((m) => <MatchRow key={m.key} m={m} isNext={sched.next?.key === m.key} go={go}
+        {list.map((m) => <MatchRow key={m.key} m={m} isNext={sched.next?.key === m.key} go={go} stats={stats.map} openTeam={(n, side) => setCard({ n, side })}
           note={notes.find((n) => n.matchKey === `${eventCode}:${m.key}`)} notesApi={notesApi} eventCode={eventCode} />)}
       </div>
+      )}
+      {card && <TeamCard n={card.n} side={card.side} s={stats.map[card.n]} eventCode={eventCode} onClose={() => setCard(null)} />}
     </div>
   );
 }
 
-function MatchRow({ m, isNext, go, note, notesApi, eventCode }) {
+function MatchRow({ m, isNext, go, note, notesApi, eventCode, stats, openTeam }) {
   const al = ourAlliance(m);
   const [editing, setEditing] = useState(false);
   const [text, setText] = useState(note?.text || '');
-  const t = (n) => <span key={n} className={n === TEAM.number ? 'underline decoration-2 underline-offset-2' : ''}>{n}</span>;
+  const t = (side) => (n) => {
+    const s = stats[n];
+    return (
+      <button key={n} type="button" onClick={() => openTeam(n, side)} aria-label={`Team ${n} details`}
+        className="text-left rounded-md px-1.5 py-0.5 hover:bg-white/60 active:bg-white">
+        <span className={`block leading-tight ${n === TEAM.number ? 'underline decoration-2 underline-offset-2' : ''}`}>{n}</span>
+        <span className="block text-[11px] font-sans font-normal text-ink/70 leading-tight">
+          {s?.played ? `#${s.rank} · OPR ${Math.round(s.opr)}` : 'tap for info'}
+        </span>
+      </button>
+    );
+  };
+  const redStr = allianceStrength(m.red, stats), blueStr = allianceStrength(m.blue, stats);
   const save = () => {
     if (note) notesApi.update(note.id, { text });
     else if (text.trim()) notesApi.add({ matchKey: `${eventCode}:${m.key}`, text });
@@ -70,9 +98,15 @@ function MatchRow({ m, isNext, go, note, notesApi, eventCode }) {
         )}
       </div>
       <div className="grid grid-cols-2 gap-2 mt-2 font-display font-semibold text-lg">
-        <div className="rounded-lg bg-red/10 px-3 py-1.5 text-red space-x-3">{m.red.map(t)}</div>
-        <div className="rounded-lg bg-blue/10 px-3 py-1.5 text-blue space-x-3">{m.blue.map(t)}</div>
+        <div className="rounded-lg bg-red/10 px-1.5 py-1 text-red flex flex-wrap gap-x-1">{m.red.map(t('Red'))}</div>
+        <div className="rounded-lg bg-blue/10 px-1.5 py-1 text-blue flex flex-wrap gap-x-1">{m.blue.map(t('Blue'))}</div>
       </div>
+      {!m.played && redStr != null && blueStr != null && (
+        <p className="mt-1.5 text-sm text-steel">
+          Strength (sum of OPR): <span className="font-semibold text-red">Red {redStr}</span> vs <span className="font-semibold text-blue">Blue {blueStr}</span>
+          {Math.abs(redStr - blueStr) < 15 ? ' · close match' : redStr > blueStr ? ' · Red favored' : ' · Blue favored'}
+        </p>
+      )}
       {al && (
         <div className="mt-2 flex flex-wrap gap-2 items-center">
           {!m.played && <Button variant={al === 'Red' ? 'red' : 'blue'} onClick={() => go('auton', al)}>Auton plays ({al})</Button>}
@@ -87,5 +121,48 @@ function MatchRow({ m, isNext, go, note, notesApi, eventCode }) {
         </div>
       )}
     </div>
+  );
+}
+
+// LIVE RANKINGS at this event (from FTCScout), best first. Our row is highlighted.
+function Rankings({ map, at, openTeam }) {
+  const rows = Object.entries(map).map(([n, s]) => ({ n: Number(n), ...s }))
+    .sort((a, b) => (a.rank || 999) - (b.rank || 999) || a.n - b.n);
+  const ranked = rows.filter((r) => r.played > 0);
+  const waiting = rows.filter((r) => !r.played);
+  if (!rows.length) return <Card><p className="text-steel">No rankings yet. They appear after the first matches are played.</p></Card>;
+  return (
+    <Card>
+      <Title sub={`${at ? `Updated ${ageText(at)}. ` : ''}Refreshes every minute when there is signal. Tap a team for details.`}>Live rankings</Title>
+      <div className="overflow-x-auto -mx-1">
+        <table className="w-full text-left">
+          <thead>
+            <tr className="text-xs text-steel border-b border-mist">
+              <th className="py-2 px-1 font-semibold">Rank</th>
+              <th className="py-2 px-1 font-semibold">Team</th>
+              <th className="py-2 px-1 font-semibold">W-L-T</th>
+              <th className="py-2 px-1 font-semibold text-right">RP</th>
+              <th className="py-2 px-1 font-semibold text-right">OPR</th>
+            </tr>
+          </thead>
+          <tbody>
+            {ranked.map((r) => (
+              <tr key={r.n} onClick={() => openTeam(r.n)}
+                className={`border-b border-mist/50 cursor-pointer ${r.n === TEAM.number ? 'bg-pollen/40 font-semibold' : 'hover:bg-field'}`}>
+                <td className="py-2 px-1 font-display font-bold text-lg">#{r.rank}</td>
+                <td className="py-2 px-1 font-display font-semibold text-lg">{r.n}{r.n === TEAM.number && <span className="ml-2 text-xs font-sans">us</span>}</td>
+                <td className="py-2 px-1">{r.wins}-{r.losses}-{r.ties}</td>
+                <td className="py-2 px-1 text-right">{r.rp}</td>
+                <td className="py-2 px-1 text-right">{r.opr != null ? Math.round(r.opr) : '–'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {waiting.length > 0 && (
+        <p className="mt-3 text-sm text-steel">Not played yet: {waiting.map((r) => r.n).join(', ')}</p>
+      )}
+      <p className="mt-2 text-xs text-steel">RP = ranking points (they decide the rank). OPR = about how many points a team adds to its alliance.</p>
+    </Card>
   );
 }

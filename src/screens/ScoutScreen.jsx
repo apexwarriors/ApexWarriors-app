@@ -31,7 +31,10 @@ function NewReport({ api }) {
   const [saved, setSaved] = useState('');
   const [error, setError] = useState('');
   const set = (k) => (v) => setR({ ...r, [k]: v });
-  const match = sched.matches.find((m) => m.label.toUpperCase() === String(r.match).toUpperCase());
+  // "12", "Q12" or "Match 12" all find match 12; start with P for a playoff ("P3")
+  const typed = String(r.match || '').trim();
+  const typedNum = parseInt(typed.replace(/\D/g, ''), 10);
+  const match = typed && sched.matches.find((m) => m.playoff === /^p/i.test(typed) && (m.playoff ? m.key.startsWith('P' + typedNum + '-') || m.num === typedNum : m.num === typedNum));
   const matchTeams = match ? [...match.red.map((n) => [n, 'Red']), ...match.blue.map((n) => [n, 'Blue'])] : [];
 
   const submit = () => {
@@ -53,7 +56,7 @@ function NewReport({ api }) {
         <Title>Match and team</Title>
         <div className="grid grid-cols-2 gap-3">
           <label className="block"><span className="text-sm text-steel">Match</span>
-            <input value={r.match} onChange={(e) => set('match')(e.target.value.toUpperCase())} placeholder="Q12"
+            <input value={r.match} onChange={(e) => set('match')(e.target.value.toUpperCase())} placeholder="12"
               className="w-full min-h-12 px-3 rounded-lg border border-mist bg-field font-display font-bold text-xl" /></label>
           <label className="block"><span className="text-sm text-steel">Team number</span>
             <input value={r.team} onChange={(e) => set('team')(e.target.value.replace(/\D/g, ''))} inputMode="numeric" placeholder="23590"

@@ -26,10 +26,14 @@ export function statusOf(e, t = todayText()) {
 }
 
 export function pickActive(list, t = todayText()) {
-  const now = list.find((e) => statusOf(e, t) === 'now');
-  if (now) return now.code;
-  const next = list.filter((e) => statusOf(e, t) === 'upcoming').sort((a, b) => a.start.localeCompare(b.start))[0];
-  if (next) return next.code;
+  // More than one event today (a championship and its divisions)? Our matches are in the division.
+  const today = list.filter((e) => statusOf(e, t) === 'now');
+  if (today.length) return (today.find((e) => /division/i.test(e.name)) || today[today.length - 1]).code;
+  const soon = list.filter((e) => statusOf(e, t) === 'upcoming').sort((a, b) => a.start.localeCompare(b.start));
+  if (soon.length) {
+    const first = soon.filter((e) => e.start === soon[0].start);
+    return (first.find((e) => /division/i.test(e.name)) || first[0]).code;
+  }
   const last = list.filter((e) => statusOf(e, t) === 'past').sort((a, b) => b.start.localeCompare(a.start))[0];
   return last ? last.code : '';
 }

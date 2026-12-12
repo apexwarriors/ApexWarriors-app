@@ -33,6 +33,7 @@ export function readSaved(path) {
 
 export const paths = {
   matches: (event) => `/events/${SEASON}/${event}/matches`,
+  eventTeams: (event) => `/events/${SEASON}/${event}/teams`,
   quickStatsWorld: (team = TEAM.number) => `/teams/${team}/quick-stats?season=${SEASON}`,
   quickStatsRegion: (team = TEAM.number) => `/teams/${team}/quick-stats?season=${SEASON}&region=${REGION}`,
   teamEvents: (team = TEAM.number) => `/teams/${team}/events/${SEASON}`
