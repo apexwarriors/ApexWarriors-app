@@ -3,7 +3,7 @@
 // To add a new tab: make a file in src/screens/, then add one line to TABS below.
 // ============================================================================
 import React, { useEffect, useState } from 'react';
-import { Home, CalendarDays, ClipboardList, Route, Wrench, ChartLine, SlidersHorizontal, Share2, RefreshCw } from 'lucide-react';
+import { Home, CalendarDays, ClipboardList, Route, Wrench, ChartLine, SlidersHorizontal, BookOpen, Share2, RefreshCw } from 'lucide-react';
 import { TEAM } from './config/team.js';
 import { BUILD, useUpdateCheck } from './lib/updates.js';
 import { useSyncStatus } from './lib/sync.js';
@@ -13,6 +13,7 @@ import ScoutScreen from './screens/ScoutScreen.jsx';
 import AutonScreen from './screens/AutonScreen.jsx';
 import RobotScreen from './screens/RobotScreen.jsx';
 import DataScreen from './screens/DataScreen.jsx';
+import LearnScreen from './screens/LearnScreen.jsx';
 import TeamShare from './components/TeamShare.jsx';
 import logo from '../public/apex-logo.png';
 
@@ -39,7 +40,9 @@ const TABS = [
   { id: 'auton', label: 'Auton', icon: Route, Screen: AutonScreen },
   { id: 'robot', label: 'Robot', icon: Wrench, Screen: RobotScreen },
   { id: 'data', label: 'Data', icon: ChartLine, Screen: DataScreen },
-  { id: 'calibration', label: 'Calibration', icon: SlidersHorizontal, Screen: CalibrationScreen }
+  { id: 'calibration', label: 'Calibration', icon: SlidersHorizontal, Screen: CalibrationScreen },
+  // phone: false = not in the phone's bottom bar (no room); open it from the Home shortcut instead
+  { id: 'learn', label: 'Learn', icon: BookOpen, Screen: LearnScreen, phone: false }
 ];
 
 // The address bar remembers the tab, e.g. ...#scout  (so a tab can be shared or bookmarked)
@@ -129,7 +132,7 @@ export default function App() {
       {/* Bottom bar on phones */}
       <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-paper border-t border-mist pb-[env(safe-area-inset-bottom)]" aria-label="Main">
         <div className="grid grid-cols-7">
-          {TABS.map((t) => <NavButton key={t.id} t={t} active={tab.id === t.id} onClick={() => go(t.id)} />)}
+          {TABS.filter((t) => t.phone !== false).map((t) => <NavButton key={t.id} t={t} active={tab.id === t.id} onClick={() => go(t.id)} />)}
         </div>
       </nav>
 

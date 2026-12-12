@@ -81,10 +81,11 @@ export default function HomeScreen({ go }) {
         {!ranks.mi && !ranks.world && <Note>Rankings load the first time this device has signal.</Note>}
       </Card>
 
-      <div className="grid sm:grid-cols-3 gap-3">
+      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
         <Shortcut title="Scout a match" text="Big buttons, one robot per report" onClick={() => go('scout')} />
         <Shortcut title="Pre-match checklist" text="Battery, gate, camera, preloads" onClick={() => go('robot')} />
         <Shortcut title="Our robot data" text="Shots, auton runs, judge demo" onClick={() => go('data')} />
+        <Shortcut title="Programming notes" text="11 handouts: Java, sensors, auton, testing" onClick={() => go('learn')} />
       </div>
     </div>
   );

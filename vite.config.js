@@ -58,8 +58,8 @@ export default defineConfig({
         //    It is fetched from the internet first (newest version); only if there is no signal
         //    (or it takes > 4 s) the saved copy is used.
         //  - Code, styles, pictures and fonts have unique names per version, so saving them is safe.
-        globPatterns: ['**/*.{js,css,png,svg,woff,woff2,webmanifest}'],
-        globIgnores: ['**/data/*.json'],
+        globPatterns: ['**/*.{js,css,png,svg,woff,woff2,webmanifest,pdf,html}'],  // pdf = Learn tab notes (offline); html = Calibration Lab
+        globIgnores: ['**/data/*.json', '**/index.html'],   // index.html must come from the network first (see note above)
         navigateFallback: null,
         skipWaiting: true,
         clientsClaim: true,
