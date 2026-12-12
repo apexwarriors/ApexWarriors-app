@@ -5,17 +5,17 @@ import { BookOpen } from 'lucide-react';
 import { Card, Title, Note } from '../components/ui.jsx';
 
 const NOTES = [
-  { n: 0,  file: 'handout00.pdf', title: 'How Does the Robot Hear Us?', about: 'Control Hub, Driver Hub, Wi-Fi names and software updates' },
-  { n: 1,  file: 'handout01.pdf', title: 'Talking to a Robot in Java', about: 'Variables, if, loops, methods and classes' },
-  { n: 2,  file: 'handout02.pdf', title: 'What Happens When You Press START?', about: 'One match from INIT to STOP' },
-  { n: 3,  file: 'handout03.pdf', title: 'Change One Number, Not Fifty', about: 'Settings files and good names' },
-  { n: 4,  file: 'handout04.pdf', title: 'How Does the Robot Feel the World?', about: 'Encoders, battery, camera, odometry, smoothing' },
-  { n: 5,  file: 'handout05.pdf', title: 'How Can a Robot Drive Sideways?', about: 'Mecanum wheels and the four wheel lines' },
-  { n: 6,  file: 'handout06.pdf', title: 'Why Does Our Shooter Slow Down?', about: 'The flywheel story, from our own logs' },
-  { n: 7,  file: 'handout07.pdf', title: '30 Seconds Alone', about: 'Our Autonomous as a state machine' },
-  { n: 8,  file: 'handout08.pdf', title: 'How Far Away Is the Hive?', about: 'AprilTags, distance and shooting tests' },
-  { n: 9,  file: 'handout09.pdf', title: 'The Robot Keeps a Diary', about: 'Logs, CSV files and reading data' },
-  { n: 10, file: 'handout10.pdf', title: 'Testing Like Scientists', about: 'Fair tests, test programs and checklists' }
+  { n: 0,  file: 'handout00.pdf', title: 'How Does the Robot Hear Us?', about: 'Connect the Driver Hub and keep everything up to date' },
+  { n: 1,  file: 'handout01.pdf', title: 'Talking to a Robot in Java', about: 'Your first Java: boxes, choices and loops' },
+  { n: 2,  file: 'handout02.pdf', title: 'What Happens When You Press START?', about: 'Follow the robot’s brain through a whole match' },
+  { n: 3,  file: 'handout03.pdf', title: 'Change One Number, Not Fifty', about: 'How one settings file keeps our code tidy' },
+  { n: 4,  file: 'handout04.pdf', title: 'How Does the Robot Feel the World?', about: 'Meet our robot’s five senses' },
+  { n: 5,  file: 'handout05.pdf', title: 'How Can a Robot Drive Sideways?', about: 'The math that makes our robot slide like a crab' },
+  { n: 6,  file: 'handout06.pdf', title: 'Why Does Our Shooter Slow Down?', about: 'How we made our flywheel 6 times faster' },
+  { n: 7,  file: 'handout07.pdf', title: '30 Seconds Alone', about: 'How our robot drives itself, second by second' },
+  { n: 8,  file: 'handout08.pdf', title: 'How Far Away Is the Hive?', about: 'Our camera, a little math and 269 shooting tests' },
+  { n: 9,  file: 'handout09.pdf', title: 'The Robot Keeps a Diary', about: 'How 642 logged runs help us improve' },
+  { n: 10, file: 'handout10.pdf', title: 'Testing Like Scientists', about: 'How we test, learn and get better' }
 ];
 
 export default function LearnScreen() {
@@ -23,7 +23,7 @@ export default function LearnScreen() {
   return (
     <div className="space-y-4">
       <Card>
-        <Title sub="Suryanarayana Kolluri | Apex Warriors (30451). Tap a handout to read it. They work without internet too.">Programming notes</Title>
+        <Title sub="Apex Warriors | Team 30451. Tap a handout to read it. Works without internet too.">Programming notes</Title>
         <ul className="divide-y divide-mist/70">
           {NOTES.map((h) => (
             <li key={h.n}>
@@ -39,7 +39,7 @@ export default function LearnScreen() {
           ))}
         </ul>
       </Card>
-      <Note>Start with Handout 0 and 1 if you are new. Handout 6 is our best story for the judges.</Note>
+      <Note>New to the team? Start with Handouts 0 and 1. Want our best story? Read Handout 6.</Note>
     </div>
   );
 }
