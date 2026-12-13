@@ -3,7 +3,7 @@
 // To add a new tab: make a file in src/screens/, then add one line to TABS below.
 // ============================================================================
 import React, { useEffect, useState } from 'react';
-import { Home, CalendarDays, ClipboardList, Route, Wrench, ChartLine, SlidersHorizontal, BookOpen, Share2, RefreshCw } from 'lucide-react';
+import { Home, CalendarDays, ClipboardList, Route, Wrench, ChartLine, SlidersHorizontal, BookOpen, Calculator, Share2, RefreshCw } from 'lucide-react';
 import { TEAM } from './config/team.js';
 import { BUILD, useUpdateCheck } from './lib/updates.js';
 import { useSyncStatus } from './lib/sync.js';
@@ -14,6 +14,7 @@ import AutonScreen from './screens/AutonScreen.jsx';
 import RobotScreen from './screens/RobotScreen.jsx';
 import DataScreen from './screens/DataScreen.jsx';
 import LearnScreen from './screens/LearnScreen.jsx';
+import MathScreen from './screens/MathScreen.jsx';
 import TeamShare from './components/TeamShare.jsx';
 import logo from '../public/apex-logo.png';
 
@@ -42,7 +43,8 @@ const TABS = [
   { id: 'data', label: 'Data', icon: ChartLine, Screen: DataScreen },
   { id: 'calibration', label: 'Calibration', icon: SlidersHorizontal, Screen: CalibrationScreen },
   // phone: false = not in the phone's bottom bar (no room); open it from the Home shortcut instead
-  { id: 'learn', label: 'Learn', icon: BookOpen, Screen: LearnScreen, phone: false }
+  { id: 'learn', label: 'Learn', icon: BookOpen, Screen: LearnScreen, phone: false },
+  { id: 'math', label: 'Math', icon: Calculator, Screen: MathScreen, phone: false }
 ];
 
 // The address bar remembers the tab, e.g. ...#scout  (so a tab can be shared or bookmarked)

@@ -36,7 +36,7 @@ export default function MatchesScreen({ go }) {
         {sched.changed && <div className="mb-2"><Note tone="warn">The schedule changed since you last looked.</Note></div>}
         {sched.message && <div className="mb-2"><Note>{sched.message}</Note></div>}
         <div className="mb-3 max-w-md"><EventPicker /></div>
-        <p className="text-sm text-steel mb-3">Tap any team number to see its rank, record and OPR (about how many points it adds to its alliance), with links for more.</p>
+        <p className="text-sm text-steel mb-3">Tap any team number to see its rank, record and OPR (about how many points it adds to its alliance), with links for more. <button type="button" onClick={() => go('math')} className="font-semibold text-blue underline">How are these calculated?</button></p>
         <div className="flex flex-wrap items-center gap-3">
           <Segmented value={show} onChange={setShow} options={[{ value: 'ours', label: `Our matches (${sched.ours.length})` }, { value: 'all', label: `All (${sched.matches.length})` }, { value: 'rank', label: 'Rankings' }]} />
           <a className="inline-flex items-center gap-1 text-sm font-semibold text-blue" target="_blank" rel="noreferrer"

@@ -56,7 +56,8 @@ const normal = (r) => { let u = 0, v = 0; while (u === 0) u = r(); while (v === 
 const median = (a) => { const s = [...a].sort((x, y) => x - y); return s.length ? s[Math.floor(s.length / 2)] : null; };
 
 // Play out the rest of the qualification matches many times, using each team's OPR.
-export function simulate(matches, stats, us, runs = 2000) {
+// extra: change it to get a different set of dice (the Math tab's "play out one" button)
+export function simulate(matches, stats, us, runs = 2000, extra = 0) {
   const quals = matches.filter(isQual);
   // every team at the event: from the schedule and from FTCScout's team list (manual: all teams in quals count)
   const teams = [...new Set([...quals.flatMap((m) => [...m.red, ...m.blue]), ...Object.keys(stats).map(Number)])];
@@ -76,7 +77,7 @@ export function simulate(matches, stats, us, runs = 2000) {
     base[n] = { rp: (s?.rp || 0) * p, pts: (s?.tb1 || 0) * p, n: p };
   }
   const nAlliances = alliancesFor(teams.length);
-  const r = rng(us + left.length * 7919);
+  const r = rng(us + left.length * 7919 + extra * 104729);
   const ranks = [];
   const cutoffs = [];
   for (let k = 0; k < runs; k++) {
