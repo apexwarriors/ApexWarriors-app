@@ -3,7 +3,7 @@
 // To add a new tab: make a file in src/screens/, then add one line to TABS below.
 // ============================================================================
 import React, { useEffect, useState } from 'react';
-import { Home, CalendarDays, ClipboardList, Route, Wrench, ChartLine, SlidersHorizontal, BookOpen, Calculator, Share2, RefreshCw } from 'lucide-react';
+import { Home, CalendarDays, ClipboardList, Route, Wrench, ChartLine, SlidersHorizontal, BookOpen, Calculator, Share2, RefreshCw, Menu, X } from 'lucide-react';
 import { TEAM } from './config/team.js';
 import { BUILD, useUpdateCheck } from './lib/updates.js';
 import { useSyncStatus } from './lib/sync.js';
@@ -36,15 +36,14 @@ function CalibrationScreen() {
 
 const TABS = [
   { id: 'home', label: 'Home', icon: Home, Screen: HomeScreen },
+  { id: 'math', label: 'Math', icon: Calculator, Screen: MathScreen },
   { id: 'matches', label: 'Matches', icon: CalendarDays, Screen: MatchesScreen },
   { id: 'scout', label: 'Scout', icon: ClipboardList, Screen: ScoutScreen },
   { id: 'auton', label: 'Auton', icon: Route, Screen: AutonScreen },
-  { id: 'robot', label: 'Robot', icon: Wrench, Screen: RobotScreen },
-  { id: 'data', label: 'Data', icon: ChartLine, Screen: DataScreen },
-  { id: 'calibration', label: 'Calibration', icon: SlidersHorizontal, Screen: CalibrationScreen },
-  // phone: false = not in the phone's bottom bar (no room); open it from the Home shortcut instead
-  { id: 'learn', label: 'Learn', icon: BookOpen, Screen: LearnScreen, phone: false },
-  { id: 'math', label: 'Math', icon: Calculator, Screen: MathScreen, phone: false }
+  { id: 'robot', label: 'Robot', icon: Wrench, Screen: RobotScreen, more: true },
+  { id: 'data', label: 'Data', icon: ChartLine, Screen: DataScreen, more: true },
+  { id: 'calibration', label: 'Calibration', icon: SlidersHorizontal, Screen: CalibrationScreen, more: true },
+  { id: 'learn', label: 'Learn', icon: BookOpen, Screen: LearnScreen, more: true }
 ];
 
 // The address bar remembers the tab, e.g. ...#scout  (so a tab can be shared or bookmarked)
@@ -131,15 +130,52 @@ export default function App() {
         <Screen arg={tab.arg} go={go} openShare={() => setShare(true)} />
       </main>
 
-      {/* Bottom bar on phones */}
-      <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-paper border-t border-mist pb-[env(safe-area-inset-bottom)]" aria-label="Main">
-        <div className="grid grid-cols-7">
-          {TABS.filter((t) => t.phone !== false).map((t) => <NavButton key={t.id} t={t} active={tab.id === t.id} onClick={() => go(t.id)} />)}
-        </div>
-      </nav>
+      {/* Bottom bar on phones: main tabs, plus More for the rest */}
+      <PhoneBar tabs={TABS} active={tab.id} onPick={go} />
 
       {share && <TeamShare onClose={() => setShare(false)} />}
     </div>
+  );
+}
+
+// Phones: the first tabs sit in the bar; the rest (more: true) open from the More button.
+function PhoneBar({ tabs, active, onPick }) {
+  const [open, setOpen] = useState(false);
+  const main = tabs.filter((t) => !t.more);
+  const extra = tabs.filter((t) => t.more);
+  const moreActive = extra.some((t) => t.id === active);
+  const pick = (id) => { setOpen(false); onPick(id); };
+  return (
+    <>
+      {open && (
+        <div className="md:hidden fixed inset-0 z-40 bg-ink/40" onClick={() => setOpen(false)}>
+          <div className="absolute bottom-0 inset-x-0 bg-paper rounded-t-2xl p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between mb-3">
+              <span className="font-display font-bold text-lg">More</span>
+              <button onClick={() => setOpen(false)} aria-label="Close" className="w-10 h-10 flex items-center justify-center rounded-full bg-field"><X className="w-5 h-5" /></button>
+            </div>
+            <div className="grid grid-cols-3 gap-2">
+              {extra.map((t) => {
+                const Icon = t.icon;
+                const on = t.id === active;
+                return (
+                  <button key={t.id} onClick={() => pick(t.id)} aria-current={on ? 'page' : undefined}
+                    className={`flex flex-col items-center justify-center gap-1 h-20 rounded-xl text-sm font-semibold ${on ? 'bg-pollen text-ink' : 'bg-field text-ink'}`}>
+                    <Icon className="w-6 h-6" />{t.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
+      <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-paper border-t border-mist pb-[env(safe-area-inset-bottom)]" aria-label="Main">
+        <div className="grid" style={{ gridTemplateColumns: `repeat(${main.length + 1}, minmax(0, 1fr))` }}>
+          {main.map((t) => <NavButton key={t.id} t={t} active={active === t.id} onClick={() => pick(t.id)} />)}
+          <NavButton t={{ label: 'More', icon: Menu }} active={moreActive || open} onClick={() => setOpen(!open)} />
+        </div>
+      </nav>
+    </>
   );
 }
 

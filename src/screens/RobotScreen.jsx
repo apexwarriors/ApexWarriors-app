@@ -76,7 +76,7 @@ function Batteries() {
         ))}
       </div>
       <form className="flex gap-2 mt-3" onSubmit={(e) => { e.preventDefault(); if (name.trim()) { setPacks([...packs, { id: Date.now(), name: name.trim(), volts: '', status: 'Charged' }]); setName(''); } }}>
-        <input value={name} onChange={(e) => setName(e.target.value)} placeholder="New pack name" className="flex-1 min-h-11 px-3 rounded-lg border border-mist bg-field" />
+        <input value={name} onChange={(e) => setName(e.target.value)} placeholder="New pack name" className="flex-1 min-w-0 min-h-11 px-3 rounded-lg border border-mist bg-field" />
         <Button variant="quiet" type="submit"><Plus className="w-4 h-4" /> Add pack</Button>
       </form>
     </Card>

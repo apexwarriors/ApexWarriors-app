@@ -64,10 +64,10 @@ export function Toggle({ label, on, onChange, points }) {
 
 export function Segmented({ options, value, onChange }) {
   return (
-    <div className="inline-flex p-1 rounded-lg bg-field border border-mist">
+    <div className="inline-flex flex-wrap max-w-full p-1 rounded-lg bg-field border border-mist">
       {options.map((o) => (
         <button key={o.value} onClick={() => onChange(o.value)}
-          className={`min-h-9 px-3 rounded-md text-sm font-semibold ${value === o.value ? 'bg-paper shadow-sm text-ink' : 'text-steel'}`}>{o.label}</button>
+          className={`min-h-9 px-2.5 sm:px-3 rounded-md text-sm font-semibold ${value === o.value ? 'bg-paper shadow-sm text-ink' : 'text-steel'}`}>{o.label}</button>
       ))}
     </div>
   );
