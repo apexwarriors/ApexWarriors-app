@@ -59,7 +59,7 @@ export default function MatchesScreen({ go }) {
           note={notes.find((n) => n.matchKey === `${eventCode}:${m.key}`)} notesApi={notesApi} eventCode={eventCode} />)}
       </div>
       )}
-      {card && <TeamCard n={card.n} name={names[card.n]} side={card.side} s={stats.map[card.n]} eventCode={eventCode} onClose={() => setCard(null)} />}
+      {card && <TeamCard n={card.n} name={names[card.n]} side={card.side} s={stats.map[card.n]} matches={sched.matches} stats={stats.map} eventCode={eventCode} onClose={() => setCard(null)} />}
     </div>
   );
 }

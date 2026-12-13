@@ -18,19 +18,22 @@ function Meter({ p }) {
   );
 }
 
-export default function ProgressCard({ matches, stats, compact = false }) {
-  const us = TEAM.number;
+// team: which team to show (default: our own). bare: no outer card (used inside the team pop-up)
+export default function ProgressCard({ matches, stats, compact = false, team, bare = false }) {
+  const us = team || TEAM.number;
+  const mine = us === TEAM.number;
+  const W = mine ? { we: 'we', We: 'We', our: 'our', us: 'us' } : { we: 'they', We: 'They', our: 'their', us: 'them' };
   const games = useMemo(() => ourGames(matches, us), [matches, us]);
   const sim = useMemo(() => simulate(matches, stats, us), [matches, stats, us]);
   const me = stats[us];
-  if (!games.scheduled) return null;
+  if (!games.scheduled) return bare ? <p className="text-sm text-steel">No qualification matches for this team at this event.</p> : null;
   const last = games.rows[games.rows.length - 1];
   const bonus = (k) => games.rows.filter((r) => !r.surrogate && r.parts[k]).length;
   const counted = games.rows.filter((r) => !r.surrogate).length;
 
   return (
-    <Card>
-      <Title sub="Ranking points (RP) from every match we played. Our rank comes from the AVERAGE RP per match.">Our progress at this event</Title>
+    <Wrap bare={bare}>
+      {!bare && <Title sub="Ranking points (RP) from every match we played. Our rank comes from the AVERAGE RP per match.">Our progress at this event</Title>}
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
         <div className="rounded-xl bg-field p-3"><div className="text-xs text-steel">Rank now</div>
@@ -101,7 +104,7 @@ export default function ProgressCard({ matches, stats, compact = false }) {
             </p>
           </div>
           <div className="space-y-1">
-            <div className="flex justify-between text-sm"><span>Finish top {sim.alliances} (we are a captain)</span><b>{pctText(sim.pCaptain)}</b></div>
+            <div className="flex justify-between text-sm"><span>Finish top {sim.alliances} ({W.we} are a captain)</span><b>{pctText(sim.pCaptain)}</b></div>
             <Meter p={sim.pCaptain} />
           </div>
           <div className="space-y-1">
@@ -112,10 +115,10 @@ export default function ProgressCard({ matches, stats, compact = false }) {
           {sim.need != null && (
             <p className="text-sm">
               {sim.need <= 0
-                ? <>We are on track for the top {sim.alliances}. Keep earning RP to stay there.</>
+                ? <>{W.We} are on track for the top {sim.alliances}. More RP keeps {W.us} there.</>
                 : sim.need > 6
-                  ? <>The top {sim.alliances} is a long shot now, so our goal is the top {sim.playoffTeams}: strong matches make us a team captains want to pick.</>
-                  : <>To reach the top {sim.alliances}, we need about <b>{sim.need.toFixed(1)} RP per match</b> in our {sim.ourLeft} remaining match{sim.ourLeft === 1 ? '' : 'es'} (a win with Swarm and Pollinator 1 = 5).</>}
+                  ? <>The top {sim.alliances} is a long shot now, so the goal is the top {sim.playoffTeams}: strong matches make {W.us} a team captains want to pick.</>
+                  : <>To reach the top {sim.alliances}, {W.we} need about <b>{sim.need.toFixed(1)} RP per match</b> in {W.our} {sim.ourLeft} remaining match{sim.ourLeft === 1 ? '' : 'es'} (a win with Swarm and Pollinator 1 = 5).</>}
             </p>
           )}
           {!compact && (
@@ -126,6 +129,8 @@ export default function ProgressCard({ matches, stats, compact = false }) {
           )}
         </div>
       )}
-    </Card>
+    </Wrap>
   );
 }
+
+const Wrap = ({ bare, children }) => (bare ? <div>{children}</div> : <Card>{children}</Card>);

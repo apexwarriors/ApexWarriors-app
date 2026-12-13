@@ -1,5 +1,6 @@
 // TEAM CARD: tap a team number to see its rank, record and OPR, with links for more.
-import React from 'react';
+import React, { useState } from 'react';
+import ProgressCard from './ProgressCard.jsx';
 import { X, ExternalLink } from 'lucide-react';
 import { TEAM } from '../config/team.js';
 import { links } from '../lib/teamStats.js';
@@ -22,8 +23,9 @@ function Link({ href, children }) {
   );
 }
 
-export default function TeamCard({ n, name, s, eventCode, side, onClose }) {
+export default function TeamCard({ n, name, s, eventCode, side, onClose, matches, stats }) {
   const ours = n === TEAM.number;
+  const [showProgress, setShowProgress] = useState(false);
   const played = s?.played || 0;
   return (
     <div className="fixed inset-0 z-50 bg-ink/60 flex items-end sm:items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true" aria-label={`Team ${n}`} onClick={onClose}>
@@ -55,6 +57,12 @@ export default function TeamCard({ n, name, s, eventCode, side, onClose }) {
           </>
         ) : (
           <p className="text-sm text-steel">No matches played at this event yet. The links below show this team's whole season.</p>
+        )}
+
+        {matches && stats && (
+          showProgress
+            ? <div className="rounded-xl border border-mist p-3"><h3 className="font-display font-bold text-xl mb-2">Progress and playoff chances</h3><ProgressCard matches={matches} stats={stats} team={n} bare /></div>
+            : <button type="button" onClick={() => setShowProgress(true)} className="w-full min-h-11 rounded-lg bg-ink text-white font-semibold">Progress and playoff chances</button>
         )}
 
         <div className="space-y-2">

@@ -76,7 +76,7 @@ export function simulate(matches, stats, us, runs = 2000) {
     base[n] = { rp: (s?.rp || 0) * p, pts: (s?.tb1 || 0) * p, n: p };
   }
   const nAlliances = alliancesFor(teams.length);
-  const r = rng(30451 + left.length * 7919);
+  const r = rng(us + left.length * 7919);
   const ranks = [];
   const cutoffs = [];
   for (let k = 0; k < runs; k++) {
