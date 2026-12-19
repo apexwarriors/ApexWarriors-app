@@ -22,6 +22,11 @@ export default function LearnScreen() {
   const base = import.meta.env.BASE_URL + 'notes/';
   return (
     <div className="space-y-4">
+      <a href="https://apexwarriors.github.io/apex-learn-java/" target="_blank" rel="noopener"
+        className="block rounded-xl bg-ink text-white p-4 hover:opacity-95">
+        <span className="block font-display font-bold text-xl leading-tight">Start Learn Java →</span>
+        <span className="block text-sm text-white/70">Short lessons with activities and quizzes. Study at home, bring your questions to the meeting.</span>
+      </a>
       <Card>
         <Title sub="Apex Warriors | Team 30451. Tap a handout to read it. Works without internet too.">Programming notes</Title>
         <ul className="divide-y divide-mist/70">
